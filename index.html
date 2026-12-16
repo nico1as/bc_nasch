@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>bc_nasch — Une inscription Bitcoin</title>
+<style>
+:root{--ink:#17231f;--muted:#60706a;--paper:#f9f8f3;--line:#d7dcd3;--orange:#b85b29;--green:#24654d;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:#e8ebe4;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6a14e;outline-offset:3px}a{color:inherit;text-underline-offset:3px}button{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;padding:.7rem 1rem;cursor:pointer;font-weight:650}button:hover{background:#32473d}button:disabled{opacity:.5;cursor:default}button.secondary{color:var(--ink);background:transparent;border-color:var(--line)}button.secondary:hover{background:#e2e8de}.shell{max-width:1120px;padding:26px 26px 60px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.brand{font-family:var(--mono);letter-spacing:-.06em;font-size:1.25rem;font-weight:800}.brand span{color:var(--orange)}.network{display:flex;align-items:center;gap:8px;font-size:.73rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}.network i{height:8px;width:8px;border-radius:50%;background:#35805d;display:inline-block}.search-area{margin-bottom:20px}.search-area label{display:block;font-weight:700;font-size:.8rem;margin-bottom:7px}.search-row{display:flex;gap:8px}input{width:100%;min-width:0;background:#fcfcf8;border:1px solid var(--line);border-radius:4px;padding:11px 12px;color:var(--ink);font-family:var(--mono);font-size:.83rem}button.example{white-space:nowrap}.hint{font-size:.78rem;color:var(--muted);margin:7px 0 0}.notice{font-size:.82rem;padding:10px 12px;background:#fff2db;border-left:3px solid var(--orange);margin-top:12px;overflow-wrap:anywhere}.chooser{margin-top:12px;padding:12px;background:#f4f6ef;border:1px solid var(--line)}.chooser select{display:block;max-width:100%;width:100%;padding:8px;margin:6px 0}.actions{display:flex;justify-content:flex-end;gap:8px;margin:12px 0}.sheet{background:var(--paper);border:1px solid #c8d0c4;box-shadow:0 12px 50px #12241a12;padding:clamp(23px,5.5vw,67px);position:relative}.folio{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:1px solid var(--ink);padding-bottom:18px}.folio .symbol{font-family:Georgia,serif;font-size:2.2rem;line-height:1;font-weight:bold;color:var(--orange)}.kicker{font:600 .72rem/1.5 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--muted)}.folio .right{text-align:right;font:500 .72rem/1.5 var(--mono);color:var(--muted)}.title{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(2rem,4.8vw,3.8rem);line-height:1.02;letter-spacing:-.04em;margin:28px 0 12px}.subtitle{color:var(--muted);font-size:.87rem;margin:0 0 26px}.hero{display:grid;grid-template-columns:1fr 1.15fr;border:1px solid var(--line);background:#f1f1e8;margin:26px 0 28px}.amount,.message{padding:24px;min-width:0}.amount{border-right:1px solid var(--line)}.amount .number{font-size:clamp(2rem,4.8vw,3.75rem);font-family:Georgia,serif;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums;margin:12px 0 3px;overflow-wrap:anywhere}.unit{font-family:var(--mono);font-size:.79rem;color:var(--muted)}.message{display:flex;flex-direction:column;justify-content:center}.message q{quotes:none;font:italic 1.55rem/1.24 Georgia,serif;margin:12px 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}.message .unit{overflow-wrap:anywhere}.section{margin-top:28px}.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:12px}.section h2{margin:0;font:500 1.25rem Georgia,serif}.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 22px}.field dt{font-size:.71rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px}.field dd{font:500 .83rem/1.55 var(--mono);margin:0;overflow-wrap:anywhere}.wide{grid-column:1/-1}.confirmed{color:var(--green)}.tx-outputs{display:grid;gap:6px}.output{display:grid;grid-template-columns:65px minmax(0,1fr) max-content;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font:500 .73rem/1.5 var(--mono)}.output .addr{overflow-wrap:anywhere}.output .label{color:var(--muted);font-size:.65rem;letter-spacing:.02em}.selected{background:#e9efe5}.data-block{padding:12px;background:#edf0e9;border-left:3px solid #789682;margin-bottom:9px;overflow-wrap:anywhere}.data-block .payload{font:500 .79rem/1.6 var(--mono);color:var(--orange)}.hex-panel{margin-top:8px;padding:16px;background:#192720;color:#c5d5c9;border-radius:3px;font:500 clamp(.57rem,1.26vw,.77rem)/1.9 var(--mono);overflow-x:auto}.hex-line{display:grid;grid-template-columns:5ch max-content 16ch;gap:1.8ch;width:max-content;white-space:pre}.offset{color:#8aa08e}.hex-line mark{background:#f2c08c;color:#2d2119;border-radius:2px}.ascii{color:#9eafa2}.legend{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin:7px 0}.swatch{width:16px;height:12px;border-radius:2px;background:#f2c08c;display:inline-block}.footer{margin-top:30px;padding-top:13px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:.73rem;color:var(--muted)}.footer div:first-child{max-width:72%}.footer strong{color:var(--ink)}.proof{font:.72rem/1.4 var(--mono);margin-top:10px;color:var(--muted)}.empty{text-align:center;padding:64px 10px 30px}.empty .symbol{font:400 3.2rem Georgia,serif;color:var(--orange)}.empty h1{font:400 2.4rem Georgia,serif;margin:8px 0 12px}.empty p{color:var(--muted);max-width:510px;margin:auto}.muted{color:var(--muted)}[hidden]{display:none!important}.print-only{display:none}
+@media(max-width:680px){.shell{padding:17px 12px 36px}.top{margin-bottom:22px}.search-row{flex-wrap:wrap}.search-row input{flex:1 1 100%}.search-row button{flex:1}.sheet{padding:22px 18px}.hero{grid-template-columns:1fr}.amount{border-right:0;border-bottom:1px solid var(--line)}.meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.amount,.message{padding:19px}.output{grid-template-columns:48px minmax(0,1fr);gap:3px 8px}.output .value{grid-column:2}.hex-panel{padding:12px;font-size:.61rem}.footer{flex-direction:column}.footer div:first-child{max-width:none}.actions button{flex:1}}
+@media print{@page{size:A4;margin:13mm}body{background:#fff;font-size:10pt}.shell{max-width:none;margin:0;padding:0}.top,.search-area,.actions,.no-print{display:none!important}.sheet{padding:0;border:0;box-shadow:none;background:#fff}.title{font-size:30pt;margin:17px 0 8px}.folio{padding-bottom:10px}.hero{margin:14px 0;break-inside:avoid}.amount,.message{padding:13px}.amount .number{font-size:28pt}.message q{font-size:17pt}.section{margin-top:16px}.section h2{font-size:13pt}.section-heading{margin-bottom:8px;padding-bottom:5px}.meta{gap:9px 16px}.field dd{font-size:8pt}.output{font-size:7.5pt;padding:4px 0;break-inside:avoid}.data-block{padding:7px;break-inside:avoid}.hex-panel{background:white;color:#24332b;border:1px solid #d5dad3;padding:8px;font-size:7pt;line-height:1.35;overflow:visible}.hex-line{break-inside:avoid}.hex-line mark{color:#000}.offset,.ascii{color:#65736b}.footer{margin-top:15px;font-size:7pt;break-inside:avoid}.print-only{display:block}.hero,.data-block,.hex-line mark,.swatch,.selected{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-heading{break-after:avoid}.field{break-inside:avoid}}
+
+.pick{font:inherit;text-align:left;background:none;color:var(--green);border:none;overflow-wrap:anywhere;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.pick:hover{background:#e8ede6}.folio{align-items:center}
+#qrBox{text-align:center;display:grid;justify-items:center;gap:3px;font-size:.73rem}
+#qrCode{display:block;width:130px;height:130px;image-rendering:pixelated}
+@media(max-width:680px){.folio .right{font-size:.64rem;max-width:15ch}.folio .symbol{font-size:1.75rem}.folio .kicker{font-size:.65rem}.folio{gap:7px;flex-wrap:wrap}#qrCode{width:104px;height:104px}#qrBox{font-size:.65rem}.search-row button{padding:.75rem .4rem;font-size:.86rem}}
+@media print{.pick{color:inherit;text-decoration:none;padding:0}#qrCode{width:28mm;height:28mm}.folio{padding-bottom:4px}.title{font-size:25pt;margin:9px 0}.title br{display:none}.subtitle{margin:0 0 5px}.hero{margin:9px 0}.section{margin-top:11px}.section h2{font-size:12pt}.section-heading{margin-bottom:5px}.meta{margin:7px 0}.footer{margin-top:8px}.hex-panel{font-size:7.6pt;line-height:1.28}.hex-line mark{font-weight:bold;text-decoration:underline}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div class="brand">bc<span>_</span>nasch</div><div class="network"><i></i> Bitcoin · Mainnet</div></header>
+<section class="search-area" aria-label="Recherche Bitcoin">
+<form id="searchForm"><label for="query">Transaction ou adresse publique de la SATSCARD</label><div class="search-row"><input id="query" placeholder="TxID (64 caractères) ou adresse Bitcoin…" autocapitalize="off" autocomplete="off" spellcheck="false" required><button id="submit">Lire la blockchain</button><button type="button" class="secondary example" id="example">Exemple réel</button></div></form>
+<p class="hint">Saisis uniquement une adresse publique ou un TXID. Les recherches sont transmises à mempool.space ou à Blockstream.</p>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<div class="chooser" id="chooser" hidden><label for="choice">Versements reçus par cette adresse</label><select id="choice"></select><button type="button" class="secondary" id="more" hidden>Charger les transactions antérieures</button></div>
+</section>
+<div class="actions" id="actions" hidden><button class="secondary" id="share">Copier le lien</button><button id="print">Imprimer / PDF</button></div>
+<article class="sheet">
+<div class="folio"><div><div class="symbol">₿</div><div class="kicker">Archive Bitcoin</div></div><div class="right" id="folioBlock">MAINNET<br>DOCUMENT DE LECTURE</div><div id="qrBox" hidden><canvas id="qrCode" width="650" height="650" aria-label="QR code pour relire cette transaction"></canvas><a id="qrDownload" class="no-print" download>Télécharger le QR code</a></div></div>
+<div id="empty" class="empty"><div class="symbol">✦</div><h1>Une inscription dans le temps.</h1><p>Un versement, un message et les données de la transaction originale. Saisis une adresse SATSCARD ou explore l'exemple réel pour découvrir le certificat.</p></div>
+<div id="certificate" hidden>
+<h1 class="title">Une inscription <br>dans la blockchain.</h1>
+<p id="subtitle" class="subtitle">Transaction Bitcoin · enregistrement public</p>
+<div class="hero"><div class="amount"><div class="kicker" id="amountLabel">Montant reçu</div><div id="amount" class="number">—</div><div class="unit">SATOSHIS · <span id="btc">—</span> BTC</div></div><div class="message"><div class="kicker">Message inscrit · OP_RETURN</div><q id="message">—</q><div class="unit" id="messageSub"></div></div></div>
+<section class="section"><div class="section-heading"><h2>Identification de la transaction</h2><span class="kicker" id="status">—</span></div><dl class="meta"><div class="field"><dt>Bloc</dt><dd id="height">—</dd></div><div class="field"><dt>Date du bloc (UTC)</dt><dd id="date">—</dd></div><div class="field"><dt>Confirmations</dt><dd id="confirmations">—</dd></div><div class="field"><dt>Frais</dt><dd id="fee">—</dd></div><div class="field"><dt>Taille brute</dt><dd id="size">—</dd></div><div class="field"><dt>Entrées / sorties</dt><dd id="counts">—</dd></div><div class="field wide"><dt>Identifiant de transaction (TXID)</dt><dd id="txid">—</dd></div><div class="field wide" id="addressField" hidden><dt>Adresse destinataire sélectionnée</dt><dd id="address">—</dd></div><div class="field wide"><dt>Empreinte du bloc</dt><dd id="blockhash">—</dd></div></dl><div class="proof" id="verify"></div></section>
+<section class="section"><div class="section-heading"><h2>Sorties de la transaction</h2><span class="kicker">SATS</span></div><div id="outputs" class="tx-outputs"></div></section>
+<section class="section"><div class="section-heading"><h2>Inscription originale</h2><span class="kicker">SCRIPT BITCOIN</span></div><div id="messages"></div></section>
+<section class="section"><div class="section-heading"><h2>Les octets de la transaction</h2><span class="kicker">HEX / ASCII</span></div><div class="legend"><i class="swatch"></i> Octets du message OP_RETURN mis en évidence. Toute la transaction brute est reproduite ci-dessous.</div><div id="raw" class="hex-panel"></div><button id="copyHex" class="secondary no-print" style="margin-top:8px">Copier l'hexadécimal brut</button></section>
+<div class="footer"><div><strong>Source et vérification.</strong> <span id="source"></span><br>Ce relevé indique le montant du versement. Une sortie peut avoir été dépensée depuis.</div><a id="explorer" target="_blank" rel="noopener noreferrer">Vérifier sur l'explorateur ↗</a></div>
+</div></article>
+</main>
+<script>
+'use strict';
+// QR Code Model 2, version 10-L, byte mode. No third-party QR service.
+function qrMatrix(value) {
+  const payload=new TextEncoder().encode(value);
+  if(payload.length>271)throw Error('Lien trop long pour ce format de QR code.');
+  const words=[0x40|(payload.length>>12),(payload.length>>4)&255];
+  let pending=(payload.length&15)<<4;
+  for(const byte of payload){words.push(pending|(byte>>4));pending=(byte&15)<<4}
+  words.push(pending);
+  for(let pad=0;words.length<274;pad++)words.push(pad%2?17:236);
+  function mul(a,b){
+    let result=0;
+    while(b){if(b&1)result^=a;b>>=1;a=(a<<1)^((a&128)?285:0)}
+    return result;
+  }
+  let polynomial=[1],root=1;
+  for(let i=0;i<18;i++){
+    const next=[...polynomial,0];
+    polynomial.forEach((v,j)=>{next[j+1]^=mul(v,root)});
+    polynomial=next;
+    root=mul(root,2);
+  }
+  const blocks=[68,68,69,69].map(size=>{
+    const data=words.splice(0,size),remainder=Array(18).fill(0);
+    for(const word of data){
+      const leading=remainder.shift()^word;
+      remainder.push(0);
+      for(let j=0;j<18;j++)remainder[j]^=mul(leading,polynomial[j+1]);
+    }
+    return {data,remainder};
+  });
+  const sequence=[];
+  for(const key of ['data','remainder'])
+    for(let i=0;i<(key==='data'?69:18);i++)
+      for(const block of blocks)if(i<block[key].length)sequence.push(block[key][i]);
+  const n=57, matrix=Array.from({length:n},()=>Array(n).fill(null));
+  function square(x,y,r,black){
+    for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)
+      if(y+b>=0&&y+b<n&&x+a>=0&&x+a<n)matrix[y+b][x+a]=black(Math.max(Math.abs(a),Math.abs(b)));
+  }
+  for(const [x,y] of [[3,3],[3,53],[53,3]])square(x,y,4,d=>d!==2&&d!==4);
+  for(const y of [6,28,50])for(const x of [6,28,50])
+    if(matrix[y][x]===null)square(x,y,2,d=>d!==1);
+  for(let i=8;i<n-8;i++){matrix[6][i]??=!(i%2);matrix[i][6]??=!(i%2)}
+  function bch(v,bits,poly){
+    let remainder=v<<bits;
+    while(remainder&&(31-Math.clz32(remainder))>=bits)
+      remainder^=poly<<(31-Math.clz32(remainder)-bits);
+    return (v<<bits)|remainder;
+  }
+  const version=bch(10,12,0x1f25);
+  for(let i=0;i<18;i++){
+    const a=46+i%3,b=Math.floor(i/3);
+    matrix[a][b]=matrix[b][a]=!!(version&(1<<i));
+  }
+  const format=bch(8,10,0x537)^0x5412; // Level L, mask 0
+  for(let i=0;i<15;i++){
+    const bit=!!(format&(1<<i));
+    matrix[i<6?i:i<8?i+1:n-15+i][8]=bit;
+    matrix[8][i<8?n-1-i:i===8?7:14-i]=bit;
+  }
+  matrix[n-8][8]=true;
+  let index=0,up=true;
+  for(let right=n-1;right>0;right-=2){
+    if(right===6)right--;
+    for(let v=0;v<n;v++){
+      const y=up?n-1-v:v;
+      for(let x=right;x>=right-1;x--)if(matrix[y][x]===null){
+        const bit=(sequence[index>>3]>>(7-index%8))&1;
+        matrix[y][x]=Boolean(bit^Number((x+y)%2===0));index++;
+      }
+    }
+    up=!up;
+  }
+  if(index!==sequence.length*8)throw Error('Encodage QR incomplet.');
+  return matrix;
+}
+function sharedURL(){
+  if(!current||!/^https?:$/.test(location.protocol))return '';
+  const url=new URL(location.href);
+  url.search='';
+  const values=new URLSearchParams({tx:current.txid});
+  if(current.address)values.set('address',current.address);
+  url.hash=values.toString();
+  return url.href;
+}
+function showCode(){
+  const url=sharedURL(),container=$('qrBox');
+  container.hidden=true;
+  if(!url)return;
+  try{
+    const rows=qrMatrix(url),canvas=$('qrCode'),ctx=canvas.getContext('2d');
+    ctx.fillStyle='white';ctx.fillRect(0,0,650,650);
+    ctx.fillStyle='#111b16';
+    rows.forEach((row,y)=>row.forEach((bit,x)=>{if(bit)ctx.fillRect((x+4)*10,(y+4)*10,10,10)}));
+    $('qrDownload').href=canvas.toDataURL('image/png');
+    $('qrDownload').download='bitcoin-'+current.txid.slice(0,12)+'.png';
+    container.hidden=false;
+  }catch{container.hidden=true}
+}
+
+const EXAMPLE='144a014b96a7c359320ffbf01879c621d28a5a5a49eea040b9e4f2d6b3ba5916';
+const APIS=[{base:'https://mempool.space/api',web:'https://mempool.space',name:'mempool.space'},{base:'https://blockstream.info/api',web:'https://blockstream.info',name:'Blockstream Esplora'}];
+const $=id=>document.getElementById(id), num=n=>new Intl.NumberFormat('fr-FR').format(n), sat=n=>num(n)+' sats', hx=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''), hexBytes=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
+const txPattern=/^[0-9a-f]{64}$/i, addressPattern=/^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[ac-hj-np-z02-9]{11,87})$/i;
+let requestNo=0, current=null, history=[], historyAddress='', historyProvider=null, cursor=null;
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function set(id,txt){$(id).textContent=txt}
+function notice(text){$('notice').hidden=!text;set('notice',text||'')}
+function utf8(bytes){if(!bytes.length)return '';try{const t=new TextDecoder('utf-8',{fatal:true}).decode(bytes);return /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(t)?null:t}catch{return null}}
+function pushes(script){let i=0;if(script[0]===0)i++;if(script[i++]!==0x6a)return null;const res=[];while(i<script.length){const op=script[i++];let n;if(op<=75)n=op;else if(op===76){if(i+1>script.length)throw Error('PUSHDATA incomplet');n=script[i++]}else if(op===77){if(i+2>script.length)throw Error('PUSHDATA incomplet');n=script[i]+script[i+1]*256;i+=2}else if(op===78){if(i+4>script.length)throw Error('PUSHDATA incomplet');n=new DataView(script.buffer,script.byteOffset+i,4).getUint32(0,true);i+=4}else{return {chunks:res,unsupported:true}}if(i+n>script.length)throw Error('Données OP_RETURN tronquées');res.push({start:i,bytes:script.slice(i,i+n)});i+=n}return {chunks:res,unsupported:false}}
+function parseRaw(hex){
+ if(!hex.length||hex.length%2||!/^[0-9a-f]+$/i.test(hex))throw Error('Hexadécimal invalide');
+ const b=hexBytes(hex);let p=0;const take=n=>{if(!Number.isSafeInteger(n)||n<0||p+n>b.length)throw Error('Transaction brute tronquée');const s=p;p+=n;return b.subarray(s,p)},uint=n=>{const a=take(n);let v=0n;for(let i=n-1;i>=0;i--)v=v*256n+BigInt(a[i]);if(v>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Entier trop grand');return Number(v)},compact=()=>{const v=uint(1);return v===253?uint(2):v===254?uint(4):v===255?uint(8):v};
+ const version=take(4),seg=b[p]===0&&b[p+1]!==0;if(seg)take(2);const coreStart=p,ni=compact();if(ni>b.length)throw Error('Nombre d’entrées invalide');for(let i=0;i<ni;i++){take(36);take(compact());take(4)}
+ const no=compact(),out=[];if(no>b.length)throw Error('Nombre de sorties invalide');for(let i=0;i<no;i++){const value=uint(8),len=compact(),start=p,script=take(len);let data=null;try{data=pushes(script)}catch{data={chunks:[],unsupported:true}}out.push({value,script,start,data})}
+ const coreEnd=p;if(seg){for(let i=0;i<ni;i++){const n=compact();if(n>b.length)throw Error('Witness invalide');for(let j=0;j<n;j++)take(compact())}}const lock=take(4);if(p!==b.length)throw Error('Octets supplémentaires inattendus');const core=new Uint8Array(8+coreEnd-coreStart);core.set(version);core.set(b.subarray(coreStart,coreEnd),4);core.set(lock,core.length-4);return {b,out,core,ni,no}
+}
+async function computeTxid(core){if(!globalThis.crypto?.subtle)return null;const a=await crypto.subtle.digest('SHA-256',core),b=await crypto.subtle.digest('SHA-256',a);return hx(new Uint8Array(b).reverse())}
+async function get(provider,path,asText=false){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12500);try{const response=await fetch(provider.base+path,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('HTTP '+response.status);return asText?await response.text():await response.json()}finally{clearTimeout(timeout)}}
+async function fallback(fn){let issue;for(const p of APIS){try{return await fn(p)}catch(e){issue=e}}throw Error('Les explorateurs ne répondent pas ou la donnée est inexistante. '+(issue?.message||''))}
+async function transaction(id,address='',token=requestNo){
+ id=id.toLowerCase();const result=await fallback(async p=>{const [tx,raw]=await Promise.all([get(p,'/tx/'+id),get(p,'/tx/'+id+'/hex',true)]);if(tx.txid!==id)throw Error('TXID incohérent');const parsed=parseRaw(raw.trim());if(tx.vout.length!==parsed.no||tx.vin.length!==parsed.ni||tx.vout.some((v,i)=>v.value!==parsed.out[i].value||v.scriptpubkey.toLowerCase()!==hx(parsed.out[i].script)))throw Error('Données API incohérentes avec les octets bruts');const computed=await computeTxid(parsed.core);if(computed&&computed!==id)throw Error('Empreinte locale différente du TXID');let tip=null;try{if(tx.status.confirmed){const t=Number((await get(p,'/blocks/tip/height',true)).trim());if(Number.isSafeInteger(t)&&t>=tx.status.block_height)tip=t}}catch{}return {p,tx,raw:raw.trim(),parsed,computed,tip}});
+ if(token!==requestNo)return;if(address&&!result.tx.vout.some(v=>sameAddress(v.scriptpubkey_address,address)))throw Error('La transaction ne contient aucune sortie vers cette adresse.');render(result,address);notice('');
+}
+function sameAddress(a,b){if(!a||!b)return false;return a.startsWith('bc1')&&b.toLowerCase().startsWith('bc1')?a.toLowerCase()===b.toLowerCase():a===b}
+function normalizeAddress(s){return s.toLowerCase().startsWith('bc1')?s.toLowerCase():s}
+function hasData(t){return t.vout.some(v=>v.scriptpubkey_type==='op_return'||/^(?:00)?6a/i.test(v.scriptpubkey))}
+function updateChoices(){const options=history.filter(t=>t.vout.some(v=>sameAddress(v.scriptpubkey_address,historyAddress)));const s=$('choice'),prev=s.value;s.replaceChildren();for(const t of options){const sum=t.vout.filter(v=>sameAddress(v.scriptpubkey_address,historyAddress)).reduce((a,v)=>a+v.value,0);s.append(new Option((hasData(t)?'OP_RETURN · ':'')+sat(sum)+' · '+t.txid.slice(0,16)+'…',t.txid))}if(options.some(t=>t.txid===prev))s.value=prev;else if(options.length)s.value=(options.find(hasData)||options[0]).txid;$('chooser').hidden=!options.length&&!cursor;$('more').hidden=!cursor;return options}
+async function loadAddress(address,token){const result=await fallback(async p=>({p,txs:await get(p,'/address/'+encodeURIComponent(address)+'/txs')}));if(token!==requestNo)return;history=result.txs;historyAddress=address;historyProvider=result.p;const confirmed=history.filter(t=>t.status.confirmed);cursor=confirmed.length>=25?confirmed.at(-1).txid:null;const options=updateChoices();if(!options.length){notice('Aucun versement trouvé dans les transactions chargées. Tu peux charger les transactions antérieures si disponibles.');return}await transaction($('choice').value,address,token)}
+async function moreHistory(){if(!cursor)return;const token=requestNo;$('more').disabled=true;try{const page=await get(historyProvider,'/address/'+encodeURIComponent(historyAddress)+'/txs/chain/'+cursor);if(token!==requestNo)return;const existing=new Set(history.map(t=>t.txid));history.push(...page.filter(t=>!existing.has(t.txid)));cursor=page.length===25?page.at(-1).txid:null;const options=updateChoices();if(options.length&&!current)await transaction($('choice').value,historyAddress,token);notice('')}catch(e){notice(e.message)}finally{$('more').disabled=false}}
+function render(r,address){const {p,tx,parsed,computed,tip,raw}=r;const {status,vout}=tx;current={txid:tx.txid,address,raw};const matching=vout.filter(v=>sameAddress(v.scriptpubkey_address,address)),summary=address?matching.reduce((a,v)=>a+v.value,0):vout.filter((_,i)=>!parsed.out[i].data).reduce((a,v)=>a+v.value,0);const data=parsed.out.map((o,i)=>({...o,i})).filter(o=>o.data),all=data.flatMap(o=>o.data.chunks.map(c=>({...c,offset:o.start+c.start,index:o.i,text:utf8(c.bytes)}))),decoded=data.map(o=>{if(o.data.unsupported)return null;const bytes=Uint8Array.from(o.data.chunks.flatMap(c=>Array.from(c.bytes)));return utf8(bytes)}).filter(t=>t!==null&&t.trim()!=='');
+ set('amountLabel',address?'Montant reçu à cette adresse':'Total des sorties hors OP_RETURN');set('amount',num(summary));set('btc',(summary/1e8).toFixed(8));set('message',decoded.length?decoded.join('\n\n'):data.length?'Données non textuelles':'Aucun OP_RETURN');set('messageSub',data.length?data.length+' sortie(s) · '+all.reduce((a,c)=>a+c.bytes.length,0)+' octets de données':'Cette transaction ne contient pas de message OP_RETURN.');
+ set('subtitle',tx.txid===EXAMPLE?'Exemple public réel · sans lien avec ton cadeau':address?'Versement à l’adresse sélectionnée':'Transaction publique · sélectionne une adresse pour isoler son montant.');
+ set('folioBlock',status.confirmed?'BLOC #'+num(status.block_height)+' · MAINNET':'MAINNET · NON CONFIRMÉE');
+ set('height',status.confirmed?num(status.block_height):'En attente');set('status',status.confirmed?'Confirmée':'En attente');$('status').classList.toggle('confirmed',status.confirmed);set('date',status.confirmed&&status.block_time?new Date(status.block_time*1000).toISOString().replace('T',' ').replace('.000Z',' UTC'):'—');set('confirmations',status.confirmed?(tip===null?'Confirmée':num(tip-status.block_height+1)):'0');set('fee',sat(tx.fee));set('size',num(parsed.b.length)+' octets');set('counts',parsed.ni+' / '+parsed.no);set('txid',tx.txid);set('blockhash',status.block_hash||'—');$('addressField').hidden=!address;set('address',address||'');set('verify',computed?'✓ TXID recalculé localement à partir des octets bruts : identique. Le statut du bloc provient de l’API publique.':'TXID fourni par l’explorateur ; recalcul local indisponible dans ce navigateur.');
+ const outs=$('outputs');outs.replaceChildren();vout.forEach((v,i)=>{const data=parsed.out[i].data,selected=sameAddress(v.scriptpubkey_address,address);const row=el('div','output'+(selected?' selected':''));row.append(el('div','label','#'+String(i).padStart(2,'0')),el('div','addr',data?'OP_RETURN':(v.scriptpubkey_address||v.scriptpubkey_type||'Script sans adresse')+(selected?' · sélectionnée':'')),el('div','value',sat(v.value)));if(!data&&v.scriptpubkey_address&&addressPattern.test(v.scriptpubkey_address)&&!historyAddress){
+      const pick=el('button','addr pick',v.scriptpubkey_address+(selected?' · sélectionnée':''));
+      pick.type='button';
+      pick.title=selected?'Revenir au total des sorties':'Afficher uniquement le montant reçu à cette adresse';
+      pick.setAttribute('aria-pressed',String(selected));
+      pick.onclick=()=>{render(r,selected?'':v.scriptpubkey_address);$('amount').scrollIntoView({block:'center'})};
+      row.children[1].replaceWith(pick);
+    }
+    outs.append(row)});
+ const messages=$('messages');messages.replaceChildren();if(!data.length)messages.append(el('p','muted','Aucun script OP_RETURN trouvé.'));for(const o of data){const box=el('div','data-block');box.append(el('div','kicker','Sortie #'+o.i+' · script complet'),el('div','payload',hx(o.script)));const payloads=o.data.chunks.map(c=>hx(c.bytes)).join(' ');if(payloads)box.append(el('div','unit','Données seules : '+payloads));if(o.data.unsupported)box.append(el('div','unit','Script non standard ou non intégralement décodable.'));messages.append(box)}
+ const highlights=new Set();for(const c of all)for(let i=c.offset;i<c.offset+c.bytes.length;i++)highlights.add(i);const hex=$('raw');hex.replaceChildren();const fragment=document.createDocumentFragment();for(let i=0;i<parsed.b.length;i+=16){const row=el('div','hex-line'),bytes=el('span'),ascii=el('span','ascii');row.append(el('span','offset',i.toString(16).padStart(5,'0')));for(let j=0;j<16;j++){if(j)bytes.append(document.createTextNode(' '));const k=i+j;if(k>=parsed.b.length){bytes.append(document.createTextNode('  '));continue}const b=parsed.b[k],h=b.toString(16).padStart(2,'0'),a=b>=32&&b<=126?String.fromCharCode(b):'·';bytes.append(highlights.has(k)?el('mark','',h):document.createTextNode(h));ascii.append(highlights.has(k)?el('mark','',a):document.createTextNode(a))}row.append(bytes,ascii);fragment.append(row)}hex.append(fragment);
+ set('source','Données publiques : '+p.name+' · lecture le '+new Date().toLocaleString('fr-FR')+'.');$('explorer').href=p.web+'/tx/'+tx.txid;$('empty').hidden=true;$('certificate').hidden=false;$('actions').hidden=false;showCode();
+}
+function reset(){current=null;$('qrBox').hidden=true;$('empty').hidden=false;$('certificate').hidden=true;$('actions').hidden=true;set('folioBlock','MAINNET · DOCUMENT DE LECTURE')}
+async function run(input,forcedAddress=''){const token=++requestNo;reset();notice('Lecture des données Bitcoin…');$('submit').disabled=true;$('chooser').hidden=true;history=[];historyAddress='';cursor=null;try{const q=input.trim();if(txPattern.test(q)){if(forcedAddress&&!addressPattern.test(forcedAddress))throw Error('Adresse de référence invalide.');await transaction(q,normalizeAddress(forcedAddress),token)}else if(addressPattern.test(q)){await loadAddress(normalizeAddress(q),token)}else throw Error('Saisis un TXID de 64 caractères ou une adresse Bitcoin mainnet valide.')}catch(e){if(token===requestNo)notice(e.message)}finally{if(token===requestNo)$('submit').disabled=false}}
+async function copy(text){try{await navigator.clipboard.writeText(text);notice('Copié dans le presse-papiers.')}catch{const t=el('textarea');t.value=text;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();notice(ok?'Copié dans le presse-papiers.':'Copie indisponible ; sélectionne le texte manuellement.')}}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();run($('query').value)});$('example').onclick=()=>{$('query').value=EXAMPLE;run(EXAMPLE)};$('more').onclick=moreHistory;$('choice').onchange=async()=>{const token=++requestNo;$('submit').disabled=false;reset();notice('Lecture de la transaction…');try{await transaction($('choice').value,historyAddress,token)}catch(e){if(token===requestNo)notice(e.message)}};$('print').onclick=()=>window.print();$('share').onclick=()=>{if(!current)return;if(location.protocol==='file:'){notice('Publie cette page sur GitHub Pages avant de partager un lien.');return}copy(sharedURL())};$('copyHex').onclick=()=>current&&copy(current.raw);
+function loadFromURL(){const params=new URLSearchParams(location.hash.slice(1)||location.search),initial=params.get('tx')||params.get('address');if(initial){$('query').value=initial;run(initial,params.get('tx')?params.get('address')||'':'')}
+}
+window.addEventListener('hashchange',loadFromURL);
+loadFromURL();
+</script>
+</body></html>
