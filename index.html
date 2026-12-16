@@ -218,7 +218,7 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
 }
 /* Recipient view: keep the amount, destination and highlighted bytes. */
 html.recipient .nav,html.recipient #lookup,html.recipient #chooser,html.recipient #filter,
-html.recipient .tools,html.recipient .legend button.message,html.recipient #qrBox,
+html.recipient .tools > :not(#mode),html.recipient .legend button.message,html.recipient #qrBox,
 html.recipient #share,html.recipient #details{display:none!important}
 .recipient .legend{grid-template-columns:minmax(0,0.8fr) minmax(0,1.35fr)}
 .recipient .legend button.value{border-left:0;border-top-left-radius:10px}
@@ -269,7 +269,7 @@ html.recipient #share,html.recipient #details{display:none!important}
 <article id="certificate" hidden>
   <div class="bar">
     <div><h1 id="heading">Transaction brute</h1><p id="subtitle" class="status"></p></div>
-    <div class="tools"><button id="edit" hidden>Modifier</button><button id="mode" aria-pressed="false" title="Afficher et imprimer uniquement les octets">Hex seul</button>
+    <div class="tools"><button id="edit" hidden>Modifier</button><button id="mode" aria-controls="raw" aria-pressed="false" title="Afficher et imprimer uniquement les octets">Hex seul</button>
       <button id="copyHex" title="Copier tous les octets sans espaces">Copier</button></div>
   </div>
   <div id="filter" hidden><label for="destination">Sortie à repérer</label><select id="destination"></select></div>
@@ -690,6 +690,10 @@ function drawBytes(forPrint=false){
   if(!view)return;
   if(view.draft){drawGift(forPrint);return}
   const {parsed,ann}=view;
+  if(readOnly){
+    const label=view.simulation?'Transaction fictive complète':'Transaction Bitcoin';
+    $('raw').setAttribute('aria-label',label+(compact?' en hexadécimal':' en hexadécimal et ASCII'));
+  }
   const all=parsed.b.length;
   const limit=expanded||forPrint||compact?all:Math.min(all,initialLimit);
   const width=forPrint||!window.matchMedia('(max-width:640px)').matches?16:8;
@@ -1084,12 +1088,21 @@ $('raw').onclick=e=>{
     if(active&&!$('info').hidden&&$('info').getBoundingClientRect().top<0)$('info').scrollIntoView({block:'start'});
   }
 };
+function updateModeButton(draft){
+  const button=$('mode');
+  button.setAttribute('aria-pressed',String(compact));
+  if(readOnly){
+    button.textContent=compact?'Hex + ASCII':'Hex seul';
+    button.title=compact?'Revenir aux colonnes hexadécimale et ASCII':'Afficher le code hexadécimal de la transaction brute';
+  }else{
+    button.textContent=compact?'Légende':'Hex seul';
+    button.title=compact?'Revenir aux octets avec légende':draft?'Afficher uniquement le script OP_RETURN':'Afficher et imprimer uniquement les octets';
+  }
+}
 $('mode').onclick=()=>{
   compact=!compact;
   $('certificate').classList.toggle('hexOnly',compact);
-  $('mode').setAttribute('aria-pressed',String(compact));
-  $('mode').title=compact?'Revenir aux octets avec légende':view.draft?'Afficher uniquement le script OP_RETURN':'Afficher et imprimer uniquement les octets';
-  set('mode',compact?'Légende':'Hex seul');
+  updateModeButton(view.draft);
   if(view.draft)set('heading',compact?'Script OP_RETURN':'Transaction brute');
   explain(null);drawBytes();
 };
@@ -1109,7 +1122,7 @@ function previewMode(yes){
   $('certificate').classList.remove('simulation');
   $('certificate').classList.toggle('draft',yes);
   set('heading','Transaction brute');
-  $('mode').title=yes?'Afficher uniquement le script OP_RETURN':'Afficher et imprimer uniquement les octets';
+  updateModeButton(yes);
   document.title=yes?'bc_nasch · Transaction brute · Aperçu':'bc_nasch · Transaction brute Bitcoin';
   set('messageLabel',yes?'Message · '+view.draft.encoding:'Message');
   set('copyHex',yes?'Copier le script':'Copier');
@@ -1138,8 +1151,6 @@ function loadFromURL(){
   const q=tx||address;
   document.querySelector('main').classList.remove('home');
   compact=false;$('certificate').classList.remove('hexOnly');
-  $('mode').setAttribute('aria-pressed','false');set('mode','Hex seul');
-  $('mode').title='Afficher et imprimer uniquement les octets';
   readOnly=new URLSearchParams(location.search).get('r')==='1';
   if(readOnly){
     openRecipient(fragment);
