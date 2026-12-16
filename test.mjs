@@ -75,3 +75,30 @@ const r1=vm.runInContext("annotations(parseRaw('"+result.raw+"'),[{},{}],'')",co
 assert.equal(r1.payments[0].target.start,59);
 assert.equal(r1.messages[0].text,'Joyeux Noël 2026 !\nPapa');
 console.log('PASS — raw offsets, cross-row value, P2PKH, P2WPKH, Taproot, change isolation.');
+
+// Real mainnet transaction in block 980291. The amount straddles the 0x50 boundary.
+const christmas='020000000001011a4b9656fd90271b105ced75615453fe0c71205dff28e773ed801adf688ab4870000000000ffffffff020000000000000000126a104d65727279204368726973746d617321b20b0000000000001600141386af4464dcce7ff671f7380bf8ecebd53fa7740247304402200ef46f11dd90e213dd4d403b099107c3b8ae9c5528a69807065c7f2e10c80af002205bafa1ef1df591da66dbcc2730825a7bbb6f59b909a00247ed96ec131791f8e0012102bf4241b0ae6eee0ff27e7662d38b65eaa98b011cd9bb5dc56cfcec26a8fa278f00000000';
+const recipient='bc1qzwr273rymn88lan37uuqh78va02nlfm5ad4h6s';
+const real=vm.runInContext("parseRaw('"+christmas+"')",context);
+context.real=real;
+assert.equal(real.b.length,218);
+assert.equal(await vm.runInContext('computeTxid(real.core)',context),'144a014b96a7c359320ffbf01879c621d28a5a5a49eea040b9e4f2d6b3ba5916');
+const verified=await vm.runInContext('verifyDestinations(real,[{},{}])',context);
+assert.equal(verified[1].scriptpubkey_address,recipient);
+context.verified=verified;
+const ann=vm.runInContext("annotations(real,verified,'"+recipient+"')",context);
+assert.equal(ann.payments[0].value,2994);
+assert.equal(ann.payments[0].i,1);
+assert.deepEqual(Array.from(ann.ranges,r=>[r.field,r.start,r.end,christmas.slice(2*r.start,2*r.end)]),[
+  ['message',60,76,greeting],['value',76,84,'b20b000000000000'],['target',87,107,'1386af4464dcce7ff671f7380bf8ecebd53fa774']
+]);
+await assert.rejects(vm.runInContext("verifyDestinations(real,[{},{scriptpubkey_address:'bc1qsq7fzlxt2gxlg3cs44prdffhdlacygzjrux767'}])",context),/incohérente/);
+// Address vectors including BIP 350 native witness, Base58Check and nonstandard outputs.
+for(const [script,addr] of [
+  ['0014751e76e8199196d454941c45d1b3a323f1433bd6','bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'],
+  ['512079be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798','bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0'],
+  ['76a9147680adec8eabcabac676be9e83854ade0bd22cdb88ac','1BoatSLRHtKNngkdXEeobR76b53LETtpyT'],
+  ['a914'+'00'.repeat(20)+'87','31h1vYVSYuKP6AhS86fbRdMw9XHieotbST'],
+  ['6a0101',''],['51','']
+])assert.equal(await vm.runInContext("scriptAddress({start:0,script:hexBytes('"+script+"')})",context),addr);
+console.log('PASS — Christmas mainnet TXID, 2994 sats, raw destination, address mismatch, Bech32 / Bech32m / Base58Check.');
