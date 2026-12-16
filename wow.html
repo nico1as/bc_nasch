@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Bitcoin · Le listing — bc_nasch</title>
+<style>
+:root{color-scheme:dark;--desk:#182522;--pale:#e3eae2;--edge:#42534e;--muted:#b4c6bf;--mono:'SFMono-Regular',Consolas,'Liberation Mono','Courier New',monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--pale);background:var(--desk);font:14px/1.45 system-ui,sans-serif}
+main{width:min(100%,1040px);padding:0 24px;margin:0 auto}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,.link{border-radius:5px;border:1px solid var(--edge);background:none;color:inherit;padding:9px 13px;font:inherit;min-width:0}
+button,.link{cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:hover,.link:hover{border-color:var(--pale)}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:#172724;background:#f6f1dc;border-color:#f6f1dc;font-weight:650}
+:focus-visible{outline:2px solid #ffc178;outline-offset:3px}
+header,.group,form,.sub,.choose,footer{display:flex;align-items:center;gap:8px}
+header,.sub,footer{justify-content:space-between}
+header{padding:19px 0 15px;border-bottom:1px solid var(--edge)}
+#brand{font:bold 19px var(--mono);letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+#brand b{width:29px;height:29px;border-radius:50%;background:#ffb36b;color:var(--desk);display:grid;place-items:center;transform:rotate(12deg);font:700 22px/1 system-ui}
+#brand span{color:var(--muted);font:12px var(--mono);letter-spacing:.07em;margin-left:5px}
+#lookup{margin:14px 0}
+input,select{flex:1;background:#101b1a;font:13px/1.5 var(--mono);max-width:100%}
+p{margin:8px 0}
+.note,.sub,footer,.choose{color:var(--muted);font-size:13px}
+.choose{margin:12px 0;flex-wrap:wrap}
+#notice{padding:10px 0;color:#ffd2a2;font-size:14px}
+#busy{padding:35px 0;font:14px var(--mono);letter-spacing:.04em}
+#busy:before{content:'●';color:#f8bc79;margin-right:10px}
+.sub{padding:13px 0;flex-wrap:wrap}
+.sub button{padding:4px 9px;font-size:13px}
+#sheet{overflow:auto;box-shadow:0 7px 25px #070d0c66;scrollbar-color:#94a89f #233633}
+#sheet svg{display:block;width:100%;height:auto;color:#242b28;background:#faf7e9}
+#sheet.zoom svg{width:max(145%,980px)}
+footer{padding:17px 0 28px;flex-wrap:wrap}
+#readable{display:none}
+#linkCopy{border:0;text-decoration:underline;text-underline-offset:3px;padding:4px}
+#local{display:block;width:max-content}
+#hint{font:13px/1.45 var(--mono)}
+#partial{margin:0 0 12px;color:#ffcb90}
+#sheet svg text{font-family:'Liberation Mono','Courier New',Courier,monospace;white-space:pre;font-variant-ligatures:none}
+@media(max-width:700px){
+ main{padding:0 10px}
+ header{flex-wrap:wrap;padding:13px 0}
+ #brand{font-size:16px;gap:6px}
+ #brand b{width:24px;height:24px;font-size:18px}
+ #brand span{display:none}
+ button,.link{font-size:12px;padding:8px 9px}
+ .group{gap:5px}
+ form{flex-wrap:wrap}
+ input{flex:1 0 100%}
+ .choose label{width:100%}
+ .sub{padding:9px 0;font-size:12px}
+ #hint{width:100%;font-size:11px}
+ #readable{display:block;padding:13px 2px 6px;font:14px/1.55 var(--mono);overflow-wrap:anywhere}
+ #readable div:first-child{color:#ffc885;font-size:16px}
+ #readable div:nth-child(2){color:#9df0c0}
+ #readable div:nth-child(3){color:#a7d6ff}
+}
+@media print{
+ @page{size:A4 portrait;margin:6mm}
+ :root{color-scheme:light}
+ html,body,main,#result,#sheet{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:white!important;overflow:visible!important;box-shadow:none!important}
+ header,#lookup,.choose,#notice,#busy,.sub,#readable,footer,#partial,#help{display:none!important}
+ #sheet svg,#sheet.zoom svg{width:100%!important;height:auto!important;max-height:284mm;display:block;margin:auto;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div id="brand"><b aria-hidden="true">₿</b>bc_nasch<span>/ LISTING</span></div>
+ <div class="group"><button id="search" aria-controls="lookup" aria-expanded="false">Rechercher</button><button id="print" class="primary" disabled>Imprimer / PDF</button></div>
+</header>
+<section id="lookup" hidden>
+ <form id="form"><input id="query" type="text" aria-label="TXID ou adresse Bitcoin publique" placeholder="TXID ou adresse Bitcoin publique" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+ <button class="primary">Afficher</button><button id="example" type="button">Exemple réel</button></form>
+ <p class="note">Adresse publique ou identifiant de transaction uniquement. La recherche interroge mempool.space ou Blockstream. Ne saisis jamais de clé privée.</p>
+</section>
+<div class="choose" id="txChooser" hidden><label for="txSelect">Versement</label><select id="txSelect"></select><button id="more" hidden>Plus anciens</button></div>
+<div class="choose" id="outChooser" hidden><label for="outSelect">Sortie à décoder</label><select id="outSelect"></select></div>
+<div class="choose" id="messageChooser" hidden><label for="msgSelect">Message</label><select id="msgSelect"></select></div>
+<div id="notice" role="status" hidden></div>
+<div id="busy" role="status">Lecture de la transaction Bitcoin…</div>
+<section id="result" hidden>
+ <div class="sub">
+   <span id="hint"></span>
+   <div class="group"><a id="classic" href="./">Vue classique</a><button id="zoom" aria-pressed="false">Agrandir</button><button id="pen" aria-pressed="true">Stylo ✓</button></div>
+ </div>
+ <p class="note" id="partial" hidden></p>
+ <div id="sheet" tabindex="0" aria-label="Extrait du bloc sur papier continu"></div>
+ <div id="readable"></div>
+ <footer>
+  <a id="explorer" rel="noopener noreferrer" target="_blank">Vérifier la transaction ↗</a>
+  <a id="local" href="#" download>Enregistrer la feuille SVG</a>
+  <button id="linkCopy">Copier le lien</button>
+ </footer>
+</section>
+</main>
+<script>
+'use strict';
+
+// QR Code Model 2, version 10-L, byte mode. No third-party QR service.
+function qrMatrix(value) {
+  const payload=new TextEncoder().encode(value);
+  if(payload.length>271)throw Error('Lien trop long pour ce format de QR code.');
+  const words=[0x40|(payload.length>>12),(payload.length>>4)&255];
+  let pending=(payload.length&15)<<4;
+  for(const byte of payload){words.push(pending|(byte>>4));pending=(byte&15)<<4}
+  words.push(pending);
+  for(let pad=0;words.length<274;pad++)words.push(pad%2?17:236);
+  function mul(a,b){
+    let result=0;
+    while(b){if(b&1)result^=a;b>>=1;a=(a<<1)^((a&128)?285:0)}
+    return result;
+  }
+  let polynomial=[1],root=1;
+  for(let i=0;i<18;i++){
+    const next=[...polynomial,0];
+    polynomial.forEach((v,j)=>{next[j+1]^=mul(v,root)});
+    polynomial=next;
+    root=mul(root,2);
+  }
+  const blocks=[68,68,69,69].map(size=>{
+    const data=words.splice(0,size),remainder=Array(18).fill(0);
+    for(const word of data){
+      const leading=remainder.shift()^word;
+      remainder.push(0);
+      for(let j=0;j<18;j++)remainder[j]^=mul(leading,polynomial[j+1]);
+    }
+    return {data,remainder};
+  });
+  const sequence=[];
+  for(const key of ['data','remainder'])
+    for(let i=0;i<(key==='data'?69:18);i++)
+      for(const block of blocks)if(i<block[key].length)sequence.push(block[key][i]);
+  const n=57, matrix=Array.from({length:n},()=>Array(n).fill(null));
+  function square(x,y,r,black){
+    for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++)
+      if(y+b>=0&&y+b<n&&x+a>=0&&x+a<n)matrix[y+b][x+a]=black(Math.max(Math.abs(a),Math.abs(b)));
+  }
+  for(const [x,y] of [[3,3],[3,53],[53,3]])square(x,y,4,d=>d!==2&&d!==4);
+  for(const y of [6,28,50])for(const x of [6,28,50])
+    if(matrix[y][x]===null)square(x,y,2,d=>d!==1);
+  for(let i=8;i<n-8;i++){
+    if(matrix[6][i]===null)matrix[6][i]=!(i%2);
+    if(matrix[i][6]===null)matrix[i][6]=!(i%2);
+  }
+  function bch(v,bits,poly){
+    let remainder=v<<bits;
+    while(remainder&&(31-Math.clz32(remainder))>=bits)
+      remainder^=poly<<(31-Math.clz32(remainder)-bits);
+    return (v<<bits)|remainder;
+  }
+  const version=bch(10,12,0x1f25);
+  for(let i=0;i<18;i++){
+    const a=46+i%3,b=Math.floor(i/3);
+    matrix[a][b]=matrix[b][a]=!!(version&(1<<i));
+  }
+  const format=bch(8,10,0x537)^0x5412; // Level L, mask 0
+  for(let i=0;i<15;i++){
+    const bit=!!(format&(1<<i));
+    matrix[i<6?i:i<8?i+1:n-15+i][8]=bit;
+    matrix[8][i<8?n-1-i:i===8?7:14-i]=bit;
+  }
+  matrix[n-8][8]=true;
+  let index=0,up=true;
+  for(let right=n-1;right>0;right-=2){
+    if(right===6)right--;
+    for(let v=0;v<n;v++){
+      const y=up?n-1-v:v;
+      for(let x=right;x>=right-1;x--)if(matrix[y][x]===null){
+        const bit=(sequence[index>>3]>>(7-index%8))&1;
+        matrix[y][x]=Boolean(bit^Number((x+y)%2===0));index++;
+      }
+    }
+    up=!up;
+  }
+  if(index!==sequence.length*8)throw Error('Encodage QR incomplet.');
+  return matrix;
+}
+
+const EXAMPLE='144a014b96a7c359320ffbf01879c621d28a5a5a49eea040b9e4f2d6b3ba5916';
+const APIS=[{base:'https://mempool.space/api',web:'https://mempool.space',name:'mempool.space'},{base:'https://blockstream.info/api',web:'https://blockstream.info',name:'Blockstream Esplora'}];
+const $=id=>document.getElementById(id), num=n=>new Intl.NumberFormat('fr-FR').format(n), sat=n=>num(n)+' sats', hx=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''), hexBytes=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
+const txPattern=/^[0-9a-f]{64}$/i, addressPattern=/^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[ac-hj-np-z02-9]{11,87})$/i;
+
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function set(id,txt){$(id).textContent=txt}
+function notice(text){$('notice').hidden=!text;set('notice',text||'')}
+function utf8(bytes){if(!bytes.length)return '';try{const t=new TextDecoder('utf-8',{fatal:true}).decode(bytes);return /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(t)?null:t}catch{return null}}
+function pushes(script){let i=0;if(script[0]===0)i++;if(script[i++]!==0x6a)return null;const res=[];while(i<script.length){const op=script[i++];let n;if(op<=75)n=op;else if(op===76){if(i+1>script.length)throw Error('PUSHDATA incomplet');n=script[i++]}else if(op===77){if(i+2>script.length)throw Error('PUSHDATA incomplet');n=script[i]+script[i+1]*256;i+=2}else if(op===78){if(i+4>script.length)throw Error('PUSHDATA incomplet');n=new DataView(script.buffer,script.byteOffset+i,4).getUint32(0,true);i+=4}else{return {chunks:res,unsupported:true}}if(i+n>script.length)throw Error('Données OP_RETURN tronquées');res.push({start:i,bytes:script.slice(i,i+n)});i+=n}return {chunks:res,unsupported:false}}
+function parseRaw(hex){
+ if(!hex.length||hex.length%2||!/^[0-9a-f]+$/i.test(hex))throw Error('Hexadécimal invalide');
+ const b=hexBytes(hex);let p=0;const take=n=>{if(!Number.isSafeInteger(n)||n<0||p+n>b.length)throw Error('Transaction brute tronquée');const s=p;p+=n;return b.subarray(s,p)},uint=n=>{const a=take(n);let v=0n;for(let i=n-1;i>=0;i--)v=v*256n+BigInt(a[i]);if(v>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Entier trop grand');return Number(v)},compact=()=>{const v=uint(1);return v===253?uint(2):v===254?uint(4):v===255?uint(8):v};
+ const version=take(4),seg=b[p]===0&&b[p+1]!==0;if(seg)take(2);const coreStart=p,ni=compact();if(ni>b.length)throw Error('Nombre d’entrées invalide');for(let i=0;i<ni;i++){take(36);take(compact());take(4)}
+ const no=compact(),out=[];if(no>b.length)throw Error('Nombre de sorties invalide');for(let i=0;i<no;i++){const valueStart=p,value=uint(8),len=compact(),start=p,script=take(len);let data=null;try{data=pushes(script)}catch{data={chunks:[],unsupported:true}}out.push({valueStart,value,script,start,data})}
+ const coreEnd=p;if(seg){for(let i=0;i<ni;i++){const n=compact();if(n>b.length)throw Error('Witness invalide');for(let j=0;j<n;j++)take(compact())}}const lock=take(4);if(p!==b.length)throw Error('Octets supplémentaires inattendus');const core=new Uint8Array(8+coreEnd-coreStart);core.set(version);core.set(b.subarray(coreStart,coreEnd),4);core.set(lock,core.length-4);return {b,out,core,ni,no}
+}
+async function sha256d(bytes){
+  const hash=await crypto.subtle.digest('SHA-256',bytes);
+  return new Uint8Array(await crypto.subtle.digest('SHA-256',hash));
+}
+async function computeTxid(core){
+  return globalThis.crypto?.subtle?hx((await sha256d(core)).reverse()):null;
+}
+async function get(provider,path,asText=false){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12500);try{const response=await fetch(provider.base+path,{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('HTTP '+response.status);return asText?await response.text():await response.json()}finally{clearTimeout(timeout)}}
+async function fallback(fn){let issue;for(const p of APIS){try{return await fn(p)}catch(e){issue=e}}throw Error('Les explorateurs ne répondent pas ou la donnée est inexistante. '+(issue?.message||''))}
+
+function sameAddress(a,b){if(!a||!b)return false;return a.startsWith('bc1')&&b.toLowerCase().startsWith('bc1')?a.toLowerCase()===b.toLowerCase():a===b}
+function normalizeAddress(s){return s.toLowerCase().startsWith('bc1')?s.toLowerCase():s}
+function hasData(t){return t.vout.some(v=>v.scriptpubkey_type==='op_return'||/^(?:00)?6a/i.test(v.scriptpubkey))}
+
+// The positions come from the serialized outputs, never a substring search.
+function recipientPart(o){
+  const s=o.script, n=s.length;
+  let skip,length,type;
+  if(n===25 && s[0]===0x76 && s[1]===0xa9 && s[2]===20 && s[23]===0x88 && s[24]===0xac){
+    [skip,length,type]=[3,20,'P2PKH · empreinte de clé publique'];
+  }else if(n===23 && s[0]===0xa9 && s[1]===20 && s[22]===0x87){
+    [skip,length,type]=[2,20,'P2SH · empreinte de script'];
+  }else if(n===22 && s[0]===0 && s[1]===20){
+    [skip,length,type]=[2,20,'P2WPKH · empreinte de clé publique'];
+  }else if(n===34 && s[0]===0 && s[1]===32){
+    [skip,length,type]=[2,32,'P2WSH · empreinte de script'];
+  }else if(n===34 && s[0]===0x51 && s[1]===32){
+    [skip,length,type]=[2,32,'Taproot · clé de sortie'];
+  }else if((n===35||n===67)&&s[0]===n-2&&s[n-1]===0xac){
+    [skip,length,type]=[1,n-2,'P2PK · clé publique'];
+  }else if(n>=4 && n<=42 && s[0]>=0x51 && s[0]<=0x60 && s[1]===n-2){
+    [skip,length,type]=[2,n-2,'Programme témoin v'+(s[0]-0x50)];
+  }else return null;
+  return {start:o.start+skip,end:o.start+skip+length,type};
+}
+// Rebuild the mainnet address from the exact program highlighted in the dump.
+// BIP 173 for v0, BIP 350 for v1–16. Expand the "bc" prefix as 3,3,0,2,3.
+function witnessAddress(version,program){
+  const alphabet='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+  const generators=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
+  const words=[version];
+  let pending=0,bits=0;
+  for(const byte of program){
+    pending=(pending<<8)|byte;
+    bits+=8;
+    while(bits>=5){bits-=5;words.push((pending>>>bits)&31)}
+  }
+  if(bits)words.push((pending<<(5-bits))&31);
+  let checksum=1;
+  for(const v of [3,3,0,2,3,...words,0,0,0,0,0,0]){
+    const high=checksum>>>25;
+    checksum=((checksum&0x1ffffff)<<5)^v;
+    for(let i=0;i<5;i++)if(high&(1<<i))checksum^=generators[i];
+  }
+  checksum^=version===0?1:0x2bc830a3;
+  for(let i=5;i>=0;i--)words.push((checksum>>>(5*i))&31);
+  return 'bc1'+words.map(word=>alphabet[word]).join('');
+}
+async function legacyAddress(prefix,hash){
+  const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const payload=Uint8Array.of(prefix,...hash);
+  const digest=await sha256d(payload);
+  const bytes=Uint8Array.of(...payload,...digest.subarray(0,4));
+  let n=BigInt('0x'+hx(bytes)),str='';
+  while(n){str=alphabet[Number(n%58n)]+str;n/=58n}
+  for(const byte of bytes){if(byte)break;str='1'+str}
+  return str;
+}
+async function scriptAddress(o){
+  const part=recipientPart(o);
+  if(!part)return '';
+  const program=o.script.subarray(part.start-o.start,part.end-o.start);
+  const op=o.script[0];
+  if(op===0||op>=0x51&&op<=0x60)return witnessAddress(op===0?0:op-0x50,program);
+  if((op===0x76||op===0xa9)&&globalThis.crypto?.subtle)
+    return legacyAddress(op===0x76?0:5,program);
+  return '';
+}
+async function verifyDestinations(parsed,vout){
+  return Promise.all(parsed.out.map(async (o,i)=>{
+    const derived=await scriptAddress(o);
+    const supplied=vout[i].scriptpubkey_address;
+    if(derived&&supplied&&!sameAddress(derived,supplied))
+      throw Error('Adresse incohérente avec les octets de la sortie #'+i+'.');
+    return {...vout[i],scriptpubkey_address:derived||supplied||'',derived:!!derived};
+  }));
+}
+function annotations(parsed,vout,address){
+  const ranges=[],payments=[],messages=[];
+  for(const [i,o] of parsed.out.entries()){
+    if(o.data){
+      const parts=o.data.chunks.filter(c=>c.bytes.length>0);
+      if(!parts.length)continue;
+      const bytes=Uint8Array.from(parts.flatMap(c=>Array.from(c.bytes)));
+      const text=o.data.unsupported?null:utf8(bytes);
+      messages.push({i,bytes,text});
+      for(const part of parts){
+        const start=o.start+part.start;
+        ranges.push({field:'message',i,start,end:start+part.bytes.length});
+      }
+      continue;
+    }
+    const addr=vout[i].scriptpubkey_address||'';
+    if(address&&!sameAddress(addr,address))continue;
+    const target=recipientPart(o);
+    payments.push({i,addr,target,value:o.value,derived:vout[i].derived});
+    ranges.push({field:'value',i,start:o.valueStart,end:o.valueStart+8});
+    if(target)ranges.push({field:'target',i,...target});
+  }
+  return {ranges,payments,messages};
+}
+
+const btc=n=>(n/1e8).toFixed(8).replace('.',',')+' BTC';
+const readable=m=>m.text?.trim()?m.text:'Données binaires ('+m.bytes.length+' octets)';
+
+// A block starts with an 80-byte header and a CompactSize transaction count.
+// Walk actual boundaries, including witnesses. A byte match inside a different
+// transaction (e.g. data in a script) must not be used as the selected tx.
+const ROWS=48, COLS=16, SPAN=ROWS*COLS;
+const equalBytes=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+function locateBlock(bytes,target){
+  const dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let pos=80;
+  function skip(n){
+    if(n>bytes.length-pos)throw Error('Bloc incomplet.');
+    pos+=n;
+  }
+  function size(){
+    const code=dv.getUint8(pos++);
+    if(code<253)return code;
+    if(code===255)throw Error('Longueur hors limites.');
+    const n=code===253?dv.getUint16(pos,true):dv.getUint32(pos,true);
+    skip(code===253?2:4);
+    return n;
+  }
+  function vector(){skip(size())}
+  const count=size();
+  let hit=null;
+  for(let k=0;k<count;k++){
+    const start=pos;
+    skip(4);
+    const witness=bytes[pos]===0&&bytes[pos+1]===1;
+    if(witness)skip(2);
+    const vin=size();
+    for(let i=0;i<vin;i++){skip(36);vector();skip(4)}
+    const vout=size();
+    for(let i=0;i<vout;i++){skip(8);vector()}
+    if(witness)for(let i=0;i<vin;i++){
+      const n=size();
+      for(let j=0;j<n;j++)vector();
+    }
+    skip(4);
+    if(pos-start===target.length&&equalBytes(bytes.subarray(start,pos),target))hit={at:start,index:k,count};
+  }
+  if(pos!==bytes.length||!hit)throw Error('Transaction introuvable aux limites du bloc.');
+  return hit;
+}
+async function rawBlock(provider,hash,target){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),14500);
+  try{
+    const reply=await fetch(provider.base+'/block/'+hash+'/raw',{
+      credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
+    });
+    if(!reply.ok)throw Error('HTTP '+reply.status);
+    const bytes=new Uint8Array(await reply.arrayBuffer());
+    if(bytes.length<81||bytes.length>4000000)throw Error('Taille de bloc invalide.');
+    const headerId=await computeTxid(bytes.subarray(0,80));
+    if(headerId&&headerId!==hash)throw Error('En-tête de bloc incohérent.');
+    return {bytes,...locateBlock(bytes,target),absolute:true,source:provider.name};
+  }finally{clearTimeout(timeout)}
+}
+function concat(arr){
+  const result=new Uint8Array(arr.reduce((n,x)=>n+x.length,0));
+  let i=0;
+  for(const a of arr){result.set(a,i);i+=a.length}
+  return result;
+}
+// Some public gateways serve only JSON/hex. Join contiguous transactions
+// from that block in their original order and switch to TX-relative offsets.
+async function neighbors(item){
+  const {tx,parsed}=item;
+  const ids=await fallback(async p=>{
+    const list=await get(p,'/block/'+tx.status.block_hash+'/txids');
+    if(!Array.isArray(list)||!list.includes(tx.txid)||!list.every(id=>txPattern.test(id)))
+      throw Error('Index du bloc incomplet.');
+    return list;
+  });
+  const index=ids.indexOf(tx.txid);
+  async function side(direction){
+    const sideBytes=[];
+    let length=0;
+    for(let i=index+direction; i>=0&&i<ids.length&&length<SPAN; i+=direction){
+      const id=ids[i];
+      try{
+        const b=await fallback(async p=>{
+          const neighbor=parseRaw((await get(p,'/tx/'+id+'/hex',true)).trim());
+          if((await computeTxid(neighbor.core))!==id)throw Error('Transaction voisine incohérente.');
+          return neighbor.b;
+        });
+        sideBytes.push(b);length+=b.length;
+      }catch{break}
+    }
+    return concat(direction<0?sideBytes.reverse():sideBytes);
+  }
+  const [before,after]=await Promise.all([side(-1),side(1)]);
+  if(!before.length&&!after.length)throw Error('Octets voisins indisponibles.');
+  return {bytes:concat([before,parsed.b,after]),at:before.length,index,count:ids.length,absolute:false,source:'transactions voisines'};
+}
+async function getContext(item){
+  const {tx,parsed}=item;
+  const solo={bytes:parsed.b,at:0,absolute:false,solo:true,source:'transaction seule'};
+  if(!tx.status.confirmed||!txPattern.test(tx.status.block_hash))return solo;
+  for(const provider of APIS){
+    try{return await rawBlock(provider,tx.status.block_hash,parsed.b)}catch{}
+  }
+  try{return await neighbors(item)}catch{return solo}
+}
+async function fetchTx(id){
+  return fallback(async p=>{
+    const [tx,hex]=await Promise.all([get(p,'/tx/'+id),get(p,'/tx/'+id+'/hex',true)]);
+    const parsed=parseRaw(hex.trim());
+    if(tx.txid!==id||tx.vin.length!==parsed.ni||tx.vout.length!==parsed.no||
+      tx.vout.some((v,i)=>v.value!==parsed.out[i].value||v.scriptpubkey.toLowerCase()!==hx(parsed.out[i].script)))
+      throw Error('Octets incompatibles avec la transaction demandée.');
+    const computed=await computeTxid(parsed.core);
+    if(computed&&computed!==id)throw Error('Identifiant de transaction incohérent.');
+    tx.vout=await verifyDestinations(parsed,tx.vout);
+    return {tx,parsed,p,computed,ann:annotations(parsed,tx.vout,'')};
+  });
+}
+function frame(item,pay,msg){
+  const {parsed,ann,block}=item;
+  const ranges=ann.ranges.filter(r=>r.field==='message'?r.i===msg?.i:r.i===pay?.i);
+  const fields=ranges.map(r=>({...r,start:block.at+r.start,end:block.at+r.end}));
+  const signal=fields.find(r=>r.field==='message');
+  const focus=signal||fields.find(r=>r.field==='value');
+  const txStart=block.at,txEnd=block.at+parsed.b.length;
+  const anchor=focus?focus.start:txStart;
+  // Align the beginning of the message with column zero. Center short
+  // transactions, or keep both the message and payment in view when possible.
+  const length=Math.min(block.bytes.length,SPAN);
+  let center=anchor;
+  if(parsed.b.length<=length)center=(txStart+txEnd)/2;
+  else if(fields.length&&fields[fields.length-1].end-fields[0].start<=length)
+    center=(fields[0].start+fields[fields.length-1].end)/2;
+  const aligned=anchor+Math.round((center-length/2-anchor)/COLS)*COLS;
+  let start=Math.max(0,Math.min(block.bytes.length-length,aligned));
+  const lo=txEnd-txStart<=length?txStart:fields[0]?.start;
+  const hi=txEnd-txStart<=length?txEnd:fields[fields.length-1]?.end;
+  if(lo!=null&&hi-lo<=length)start=Math.max(hi-length,Math.min(lo,start));
+  const end=start+length;
+  const rowOf=n=>Math.floor((n-start)/COLS);
+  const visible=fields.filter(r=>r.start<end&&r.end>start);
+  const lastField=visible.length?Math.min(end-1,visible[visible.length-1].end-1):Math.min(txEnd,end)-1;
+  const insert=Math.max(1,Math.min(ROWS,rowOf(lastField)+1));
+  return {start,end,txStart,txEnd,fields,visible,signal,insert,partial:start>txStart||end<txEnd};
+}
+
+const ns='http://www.w3.org/2000/svg';
+function svgNode(parent,tag,attrs={}){
+  const node=document.createElementNS(ns,tag);
+  for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));
+  if(parent)parent.append(node);
+  return node;
+}
+const digits=(n,width=2)=>String(n).padStart(width,'0');
+const hexd=(n,width=6)=>Math.abs(n).toString(16).toUpperCase().padStart(width,'0');
+function posText(n,absolute){return (absolute?'':n<0?'-':'+')+hexd(n)}
+function dateText(time){
+  if(!time)return 'HEURE INDISPONIBLE';
+  const iso=new Date(time*1000).toISOString();
+  return iso.slice(8,10)+'.'+iso.slice(5,7)+'.'+iso.slice(0,4)+'   '+iso.slice(11,19)+' UTC';
+}
+function clean(s){return s.replace(/[\u0000-\u0020\u007f-\u009f\u202a-\u202e\u2066-\u2069]+/g,' ').trim()}
+function dotLogo(g,x,y){
+  const glyphs={
+    B:[30,17,17,30,17,17,30],I:[31,4,4,4,4,4,31],T:[31,4,4,4,4,4,4],
+    C:[15,16,16,16,16,16,15],O:[14,17,17,17,17,17,14],N:[17,25,25,21,19,19,17]
+  };
+  let path='';
+  for(const letter of 'BITCOIN'){
+    glyphs[letter].forEach((bits,j)=>{
+      for(let i=0;i<5;i++)if(bits&(16>>i))path+='M'+(x+i*4)+' '+(y+j*4)+'h3.35v3.35h-3.35z';
+    });
+    x+=25;
+  }
+  svgNode(g,'path',{d:path,fill:'#193e32'});
+}
+// Original pen strokes. The circle follows the message bytes, not a fixed row.
+function redInk(g,x,y,w){
+  const pen=svgNode(g,'g',{fill:'none',stroke:'#c62f24','stroke-linecap':'round','stroke-linejoin':'round'});
+  const oval=svgNode(pen,'g',{transform:'translate('+x+' '+y+') rotate(-1.6) scale('+(w/235)+' 1)'});
+  svgNode(oval,'path',{d:'M11 -13 C42 -24 193 -21 229 -13 C254 -7 249 10 227 15 C170 25 21 22 -2 9 C-19 -1 -4 -13 21 -17 C61 -24 144 -23 169 -20', 'stroke-width':3.3});
+  svgNode(oval,'path',{d:'M213 -14 C253 -11 254 8 222 14 Q174 24 98 21','stroke-width':1.4,opacity:.83});
+  const sx=Math.min(930,x+w+10),top=y<205?y+89:y-81;
+  const note=svgNode(pen,'g',{transform:'translate(823 '+top+') rotate(-13) scale(1.13)','stroke-width':3.5});
+  // Hand-lettered Wow!
+  svgNode(note,'path',{d:'M-3 -5 Q-1 -13 1 -11 C4 -6 -2 32 4 33 Q7 35 20 4 Q17 38 23 35 C28 34 40 3 43 -7 Q44 -12 40 -7 M47 18 C43 8 33 23 35 30 C38 41 54 28 51 18 Q50 12 45 19 Q44 26 58 16 M58 14 Q52 38 60 36 Q64 36 70 21 C68 40 76 41 84 15 M104 -4 Q101 4 94 24 M92 34 l-1.6 2.8'});
+  svgNode(note,'path',{d:'M18 45 Q67 38 104 41 L75 45','stroke-width':2.3});
+  if(y>=205){
+    svgNode(pen,'path',{d:'M892 '+(y-49)+' Q915 '+(y-31)+' '+sx+' '+(y-8)+' l13 -1 M'+sx+' '+(y-8)+' l5 -11','stroke-width':2.7});
+  }
+}
+function drawListing(item,pay,msg,link,withPen){
+  const {tx,parsed,block}=item;
+  const f=frame(item,pay,msg);
+  const paper=svgNode(null,'svg',{xmlns:ns,width:1000,height:1414,viewBox:'0 0 1000 1414',role:'img','aria-label':'Listing Bitcoin de la transaction '+tx.txid});
+  const message=msg?clean(readable(msg)):'Aucun message OP_RETURN';
+  const address=pay?(pay.addr||'Script sans adresse standard'):'Aucune sortie de paiement';
+  const money=pay?sat(pay.value)+'   /   '+btc(pay.value):'—';
+  svgNode(paper,'title').textContent=message+'  ·  '+money+'  ·  '+address;
+  const sheet=svgNode(paper,'g',{'font-family':"'Liberation Mono','Courier New',monospace",style:'white-space:pre;font-variant-ligatures:none'});
+  const ink='#192e25',soft='#536b5f',rule='#7f9b85';
+  const palette={message:['#ffe18b','#532f07'],value:['#9bdcb0','#07452f'],target:['#bad8ec','#143e61']};
+  function rect(x,y,width,height,fill,attrs={}){return svgNode(sheet,'rect',{x,y,width,height,fill,...attrs})}
+  function line(x1,y1,x2,y2,stroke=rule,more={}){return svgNode(sheet,'line',{x1,y1,x2,y2,stroke,...more})}
+  function put(x,y,text,size=16,fill=ink,weight=400,more={}){
+    const t=svgNode(sheet,'text',{x,y,fill,'font-size':size,'font-weight':weight,...more});
+    t.textContent=text;
+    return t;
+  }
+  const right={'text-anchor':'end'};
+  const s=tx.status,confirmed=s.confirmed;
+  const number=confirmed?num(s.block_height):'EN ATTENTE';
+  const firstY=142,pitch=21,gap=123;
+  const rowY=r=>firstY+r*pitch+(r>=f.insert?gap:0);
+  const barY=firstY+f.insert*pitch-16;
+  const X=147,DX=29.2,A=642,DA=14;
+  rect(0,0,1000,1414,'#fbf8e9');
+  // Fanfold paper, alternating bands and two perforated tractor strips.
+  for(let row=0;row<ROWS;row++){
+    if(row%4<2)rect(0,rowY(row)-16,1000,pitch,'#e1eddc');
+  }
+  for(const xx of [38,962]){
+    line(xx,0,xx,1414,'#96ab96',{'stroke-dasharray':'4 5'});
+    for(let i=0;i<27;i++){
+      const cx=xx===38?18:982,cy=31+52*i;
+      svgNode(sheet,'circle',{cx,cy,r:8.6,fill:'#cecdbc'});
+      svgNode(sheet,'circle',{cx,cy:cy+1,r:7.6,fill:'#fff',stroke:'#b5bfb0','stroke-width':.85});
+    }
+  }
+  line(0,7,1000,7,'#a8b699',{'stroke-dasharray':'8 5'});
+  line(0,1407,1000,1407,'#a8b699',{'stroke-dasharray':'8 5'});
+  dotLogo(sheet,60,30);
+  put(258,54,'/  BLOC '+number,25,ink,700);
+  put(938,51,confirmed?dateText(s.block_time):'TRANSACTION NON CONFIRMÉE',17,ink,700,right);
+  const index=Number.isInteger(block.index)?'TX '+num(block.index+1)+' / '+num(block.count):'TX ISOLÉE';
+  put(60,82,'RÉSEAU PRINCIPAL    '+index+'    '+num(parsed.b.length)+' OCTETS',15,soft,700);
+  put(938,82,f.partial?'EXTRAIT DE TRANSACTION':'FEUILLET  01 / 01',15,soft,700,right);
+  line(55,94,945,94,ink,{'stroke-width':1.4});
+  put(60,114,block.absolute?'POS. BLOC':'POS. TX',13,soft,700);
+  for(let k=0;k<COLS;k++)put(X+k*DX,114,hexd(k,2),14,soft,700);
+  put(A,114,'ASCII',15,soft,700,{'letter-spacing':2});
+  put(939,114,'·  NON IMPRIMABLE',13,soft,400,right);
+  line(55,121,945,121);
+  for(const x of [133,618]){
+    line(x,122,x,barY,rule,{'stroke-dasharray':'2 4'});
+    line(x,barY+gap,x,1260,rule,{'stroke-dasharray':'2 4'});
+  }
+  let circle=null;
+  const count=Math.ceil((f.end-f.start)/COLS);
+  for(let row=0;row<count;row++){
+    const base=f.start+row*COLS,end=Math.min(base+COLS,f.end),y=rowY(row);
+    const inside=base<f.txEnd&&end>f.txStart;
+    const relative=block.absolute?base:base-block.at;
+    put(60,y,posText(relative,block.absolute),14,inside?ink:soft,inside?700:400);
+    if(inside)rect(47,y-16,4,pitch,'#237054');
+    for(let n=base;n<end;){
+      const inTx=n>=f.txStart&&n<f.txEnd;
+      const field=f.visible.find(r=>r.start<=n&&r.end>n);
+      let stop=Math.min(end,n<f.txStart?f.txStart:inTx?f.txEnd:end);
+      if(field)stop=Math.min(stop,field.end);
+      else for(const r of f.visible)if(r.start>n)stop=Math.min(stop,r.start);
+      const bytes=block.bytes.subarray(n,stop),i=n-base;
+      const hex=Array.from(bytes,b=>hexd(b,2)).join(' ');
+      const ascii=Array.from(bytes,b=>b>=32&&b<=126?String.fromCharCode(b):'·').join('');
+      const x=X+i*DX,ax=A+i*DA;
+      const width=(stop-n)*DX-9.5,widthA=(stop-n)*DA;
+      const color=field?palette[field.field][1]:inTx?ink:'#5a6e60';
+      if(field){
+        const fill=palette[field.field][0];
+        rect(x-2,y-15,width+4,19,fill);
+        rect(ax-1,y-16,widthA+2,21,fill);
+        if(field===f.signal&&!circle)circle={x:ax,y:y-4,w:widthA};
+      }
+      const opts={'textLength':width,'lengthAdjust':'spacingAndGlyphs',class:'hex'+(field?' '+field.field:'')};
+      put(x,y,hex,16.2,color,inTx?700:400,opts);
+      put(ax,y,ascii,19.5,color,inTx?700:400,{textLength:widthA,lengthAdjust:'spacingAndGlyphs',class:'ascii'});
+      n=stop;
+    }
+  }
+  // This band is visibly separate. Nothing is substituted into the raw ASCII.
+  rect(45,barY,910,gap,'#f9f4de');
+  for(const y of [barY+3,barY+gap-3])line(54,y,946,y,'#45614c',{'stroke-width':1.4,'stroke-dasharray':'9 4'});
+  const symbol=pay?' #'+pay.i:'';
+  const markLine=(field,title,val,y,size)=>{
+    const [bg,fg]=palette[field];
+    rect(60,y-15,11,15,bg,{stroke:fg,'stroke-width':.65});
+    put(82,y,title,15,fg,700);
+    // Keep the address intact, including Taproot and long witness addresses.
+    const chars=Array.from(val).length;
+    const attrs=chars*size*.61>686?{textLength:686,lengthAdjust:'spacingAndGlyphs'}:{};
+    put(244,y,val,size,fg,700,attrs);
+  };
+  const msgChars=Array.from(message);
+  const msgText=msgChars.length>98?msgChars.slice(0,97).join('')+'…':message;
+  const long=msgChars.length>51;
+  if(long){
+    markLine('message','MESSAGE'+(msg?' #'+msg.i:''),Array.from(msgText).slice(0,49).join(''),barY+23,17);
+    put(244,barY+42,Array.from(msgText).slice(49).join(''),17,palette.message[1],700);
+  }else markLine('message','MESSAGE'+(msg?' #'+msg.i:''),message,barY+34,23);
+  markLine('value','MONTANT'+symbol,money,barY+69,22);
+  markLine('target','ADRESSE'+symbol,address,barY+103,21);
+  const payloadX=138;
+  line(55,1267,945,1267,ink,{'stroke-width':1.4});
+  put(60,1299,'TXID',15,ink,700);
+  put(payloadX,1299,tx.txid,16,ink,700);
+  if(confirmed){
+    put(60,1327,'BLOC',15,ink,700);
+    put(payloadX,1327,s.block_hash,16,ink);
+  }
+  const before=Math.max(0,f.txStart-f.start),after=Math.max(0,f.end-f.txEnd);
+  put(60,1358,'AVANT '+digits(before,3)+'    TX '+digits(f.end-f.start-before-after,3)+'    APRÈS '+digits(after,3)+'    /    '+(f.end-f.start)+' OCTETS',15,soft,700);
+  put(60,1385,block.absolute?'POSITIONS HEX  /  DÉBUT TX '+hexd(f.txStart)+'    FIN TX '+hexd(f.txEnd-1):
+    'POSITIONS HEX RELATIVES AU DÉBUT DE LA TRANSACTION',14,soft);
+  if(link){
+    const cells=qrMatrix(link),size=1.8;
+    rect(826,1277,117,117,'#fff');
+    let d='';
+    cells.forEach((row,y)=>row.forEach((bit,x)=>{if(bit)d+='M'+x+' '+y+'h1v1h-1z'}));
+    svgNode(sheet,'path',{d,fill:'#14231d',transform:'translate(833.2 1284.2) scale('+size+')'});
+  }
+  if(withPen&&circle&&msg?.text)redInk(sheet,circle.x,circle.y,Math.max(28,circle.w));
+  return {paper,message,money,address,frame:f,before,after,shortened:msgChars.length>98};
+}
+
+let serial=0,item=null,historyList=[],originAddress='',cursor='',download='',pen=true;
+function searchOpen(yes){
+  $('lookup').hidden=!yes;
+  $('search').setAttribute('aria-expanded',String(yes));
+  set('search',yes?'Fermer':'Rechercher');
+}
+function resetSheet(){
+  $('result').hidden=true;$('print').disabled=true;
+  $('sheet').textContent='';
+  $('outChooser').hidden=true;$('messageChooser').hidden=true;
+  $('busy').hidden=false;notice('');
+  item=null;
+  if(download)URL.revokeObjectURL(download);
+  download='';
+}
+function status(text){$('busy').hidden=false;set('busy',text)}
+function fail(e){
+  $('busy').hidden=true;notice(e.message||'Lecture impossible.');searchOpen(true);
+  $('result').hidden=true;$('print').disabled=true;
+}
+function urlFor(pay,msg,classic=false){
+  const u=new URL(classic?'./':'wow.html',location.href);
+  if(!/^https?:$/.test(u.protocol))return '';
+  const params=new URLSearchParams({tx:item.tx.txid});
+  if(pay?.addr)params.set('address',pay.addr);
+  if(!classic){
+    if(pay)params.set('vout',pay.i);
+    if(msg&&item.ann.messages.length>1)params.set('msg',msg.i);
+    if(!pen)params.set('pen','0');
+  }
+  u.hash=params.toString();
+  return u.href;
+}
+function selected(arr,id){return arr.find(x=>String(x.i)===$(id).value)}
+function render(changeURL=false){
+  if(!item)return;
+  const pay=selected(item.ann.payments,'outSelect'),msg=selected(item.ann.messages,'msgSelect');
+  const url=urlFor(pay,msg);
+  const drawn=drawListing(item,pay,msg,url,pen);
+  const {paper,message,money,address,frame:f,before,after,shortened}=drawn;
+  const {tx,parsed,block}=item;
+  $('busy').hidden=true;$('result').hidden=false;
+  $('sheet').textContent='';$('sheet').append(paper);
+  $('readable').textContent='';
+  $('readable').append(el('div','',message),el('div','',money),el('div','',address));
+  $('classic').href=urlFor(pay,msg,true)||'./';
+  $('explorer').href=item.p.web+'/tx/'+tx.txid;
+  $('print').disabled=false;
+  $('pen').hidden=!msg?.text||!f.visible.includes(f.signal);
+  $('pen').setAttribute('aria-pressed',String(pen));
+  set('pen',pen?'Stylo ✓':'Stylo');
+  set('hint',(tx.txid===EXAMPLE?'Exemple · ':'')+num(before)+' avant · '+num(f.end-f.start-before-after)+' dans la transaction · '+num(after)+' après');
+  const warnings=[];
+  if(!tx.status.confirmed)warnings.push('Transaction en attente de confirmation. Elle n’a pas encore de position dans un bloc.');
+  else if(block.solo)warnings.push('Les données voisines sont indisponibles. Seule la transaction a été chargée.');
+  else if(!block.absolute)warnings.push('Transactions voisines reconstituées dans l’ordre du bloc. Les positions sont relatives au début de la transaction.');
+  if(f.partial)warnings.push('Cette feuille montre un extrait des '+num(parsed.b.length)+' octets de la transaction. La vue classique donne accès à l’intégralité.');
+  if(shortened)warnings.push('Le texte est abrégé sur la feuille. La vue classique donne accès au message complet.');
+  set('partial',warnings.join(' '));$('partial').hidden=!warnings.length;
+  if(download)URL.revokeObjectURL(download);
+  download=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(paper)],{type:'image/svg+xml;charset=utf-8'}));
+  $('local').href=download;$('local').download='Bitcoin-'+(tx.status.block_height||'mempool')+'-'+tx.txid.slice(0,8)+'.svg';
+  if(changeURL&&url)history.replaceState(null,'',url);
+}
+function optionsFor(id,arr,label,chosen,prompt){
+  const sel=$(id);
+  sel.textContent='';
+  if(prompt)sel.append(new Option(prompt,''));
+  arr.forEach(o=>sel.append(new Option(label(o),String(o.i))));
+  if(chosen)sel.value=String(chosen.i);
+}
+function onPick(){
+  notice('');
+  if(!item)return;
+  if(item.ann.payments.length&&!selected(item.ann.payments,'outSelect')){
+    $('result').hidden=true;$('print').disabled=true;
+    notice('Choisis la sortie qui correspond à la carte pour afficher son montant et son adresse.');
+    return;
+  }
+  render(true);
+}
+async function load(id,address,params,ticket){
+  resetSheet();status('Lecture et vérification de la transaction…');
+  const next=await fetchTx(id.toLowerCase());
+  if(ticket!==serial)return;
+  const {tx,ann}=next;
+  const matches=ann.payments.filter(o=>!address||sameAddress(o.addr,address));
+  if(address&&!matches.length)throw Error('Aucune sortie ne correspond à cette adresse.');
+  const requested=params.get('vout');
+  const chosen=requested===null?(matches.length===1?matches[0]:null):matches.find(o=>String(o.i)===requested);
+  if(requested!==null&&!chosen)throw Error('La sortie choisie ne correspond pas à cette transaction ou à cette adresse.');
+  const preferred=ann.messages.find(m=>String(m.i)===params.get('msg'))||ann.messages.find(m=>m.text)||ann.messages[0];
+  const choices=originAddress?matches:ann.payments;
+  const prompt=!chosen&&choices.length>1?'Sélectionner le versement…':'';
+  optionsFor('outSelect',choices,o=>'#'+o.i+' · '+sat(o.value)+' · '+(o.addr||'Sans adresse'),chosen,prompt);
+  optionsFor('msgSelect',ann.messages,m=>'#'+m.i+' · '+clean(readable(m)).slice(0,70),preferred);
+  status(tx.status.confirmed?'Lecture du bloc '+num(tx.status.block_height)+' et des octets voisins…':'Lecture de la transaction en attente…');
+  next.block=await getContext(next);
+  if(ticket!==serial)return;
+  item=next;
+  $('outChooser').hidden=choices.length<2;
+  $('messageChooser').hidden=ann.messages.length<2;
+  $('busy').hidden=true;searchOpen(false);
+  if(prompt){notice('Choisis la sortie de la carte. Certaines sorties peuvent correspondre à la monnaie rendue.');return}
+  render();
+}
+async function receiveHistory(ticket,older=false){
+  const address=originAddress;
+  const list=await fallback(p=>get(p,'/address/'+encodeURIComponent(address)+'/txs'+(older?'/chain/'+cursor:'')));
+  if(ticket!==serial)return;
+  const confirmed=list.filter(t=>t.status.confirmed);
+  cursor=confirmed.length>=25?confirmed[confirmed.length-1].txid:'';
+  const keep=$('txSelect').value;
+  const seen=new Set(historyList.map(t=>t.txid));
+  for(const t of list)if(!seen.has(t.txid)&&t.vout.some(o=>sameAddress(o.scriptpubkey_address,address)))historyList.push(t);
+  const select=$('txSelect');
+  select.textContent='';
+  for(const t of historyList){
+    const amount=t.vout.filter(o=>sameAddress(o.scriptpubkey_address,address)).reduce((sum,o)=>sum+o.value,0);
+    select.append(new Option((hasData(t)?'OP_RETURN · ':'')+sat(amount)+' · '+t.txid.slice(0,20)+'…',t.txid));
+  }
+  $('txChooser').hidden=!cursor&&!historyList.length;$('more').hidden=!cursor;
+  if(!historyList.length){
+    $('busy').hidden=true;notice(cursor?'Aucun versement trouvé. Essaie les transactions plus anciennes.':'Aucun versement trouvé pour cette adresse.');
+    searchOpen(true);return;
+  }
+  if(older&&keep&&historyList.some(t=>t.txid===keep)){select.value=keep;return}
+  select.value=(historyList.find(hasData)||historyList[0]).txid;
+  await load(select.value,address,new URLSearchParams(),ticket);
+}
+async function openLink(){
+  const ticket=++serial;
+  resetSheet();
+  historyList=[];originAddress='';cursor='';$('txChooser').hidden=true;
+  const params=new URLSearchParams(location.hash.slice(1)||location.search);
+  const address=normalizeAddress(params.get('address')||''),id=params.get('tx')||(address?'':EXAMPLE);
+  pen=params.get('pen')!=='0';
+  $('query').value=id||address;
+  try{
+    if(address&&!addressPattern.test(address))throw Error('Adresse Bitcoin invalide.');
+    if(id){
+      if(!txPattern.test(id))throw Error('Identifiant de transaction invalide.');
+      await load(id,address,params,ticket);
+    }else{
+      originAddress=address;
+      status('Recherche des versements…');
+      await receiveHistory(ticket);
+    }
+  }catch(e){if(serial===ticket)fail(e)}
+}
+function openQuery(q){
+  if(!txPattern.test(q)&&!addressPattern.test(q)){notice('Saisis un TXID ou une adresse publique du réseau principal Bitcoin.');return}
+  const hash='#'+(txPattern.test(q)?'tx':'address')+'='+q;
+  if(location.hash===hash)openLink();else location.hash=hash;
+}
+$('search').onclick=()=>{searchOpen($('lookup').hidden);if(!$('lookup').hidden){$('query').focus();$('query').select()}};
+$('form').onsubmit=e=>{e.preventDefault();openQuery($('query').value.trim())};
+$('example').onclick=()=>openQuery(EXAMPLE);
+$('more').onclick=async()=>{
+  const ticket=serial;$('more').disabled=true;
+  try{await receiveHistory(ticket,true)}catch(e){if(ticket===serial)notice(e.message)}
+  finally{$('more').disabled=false}
+};
+$('txSelect').onchange=async()=>{
+  const ticket=++serial;
+  try{await load($('txSelect').value,originAddress,new URLSearchParams(),ticket)}
+  catch(e){if(serial===ticket)fail(e)}
+};
+$('outSelect').onchange=onPick;
+$('msgSelect').onchange=onPick;
+$('pen').onclick=()=>{pen=!pen;render(true)};
+$('print').onclick=()=>window.print();
+$('zoom').onclick=()=>{
+  const box=$('sheet'),large=box.classList.toggle('zoom');
+  set('zoom',large?'Réduire':'Agrandir');
+  $('zoom').setAttribute('aria-pressed',String(large));
+  box.scrollLeft=large?box.scrollWidth-box.clientWidth:0;
+  if(large&&item){
+    const f=frame(item,selected(item.ann.payments,'outSelect'),selected(item.ann.messages,'msgSelect'));
+    const y=(142+f.insert*21)*box.scrollWidth/1000;
+    window.scrollBy(0,box.getBoundingClientRect().top+y-window.innerHeight*.46);
+  }else box.scrollIntoView({block:'start'});
+};
+$('linkCopy').onclick=async()=>{
+  if(!item)return;
+  const link=urlFor(selected(item.ann.payments,'outSelect'),selected(item.ann.messages,'msgSelect'));
+  try{
+    await navigator.clipboard.writeText(link);
+    set('linkCopy','Lien copié ✓');setTimeout(()=>set('linkCopy','Copier le lien'),2000);
+  }catch{window.prompt('Lien du listing',link)}
+};
+window.addEventListener('hashchange',openLink);
+openLink();
+</script>
+</body>
+</html>
