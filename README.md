@@ -14,6 +14,12 @@ La maquette montre un modèle non signé à une entrée et deux sorties, OP_RETU
 
 Pour les brouillons, les paramètres `message`, `sats` et `to` sont placés après le `#` dans le lien. Le texte, le montant et l’adresse sont visibles par quiconque possède ce lien ou le QR code, et peuvent rester dans l’historique du navigateur. Les brouillons ne contactent aucun explorateur. Un QR code est généré localement pour les liens ne dépassant pas 271 octets.
 
+## Simulation complète
+
+Coche « Simuler une transaction complète » et saisis un montant. Le mode `#message=...&sats=400000&sim=1` utilise une adresse d’exemple du [BIP 173](https://bips.dev/173/) au format testnet. L’entrée est fictive, son index de sortie est impossible et les données de témoin sont factices. Aucune signature n’est créée. Le TXID est l’empreinte calculée sur la sérialisation sans témoin de cet exemple. La page n’associe ce TXID à aucun bloc.
+
+Les colonnes hexadécimale et ASCII, les surlignages et le bouton de copie exploitent les octets complets de la simulation. Son QR code rouvre l’aperçu local. Aucun appel à un explorateur, aucune diffusion et aucun paiement. Les recherches réelles restent disponibles séparément par TXID ou adresse publique.
+
 ## Lire les couleurs
 
 Cliquer sur un élément de la légende ou sur un passage coloré pour afficher son décodage. Cliquer à nouveau pour le refermer. Le montant reste surligné, même si les huit octets sont à cheval sur deux lignes.

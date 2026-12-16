@@ -197,6 +197,25 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
  .draft #raw mark.message{background:#ffefd8!important}
  .draft #raw mark.target{background:#e2f2ff!important}
 }
+
+.simulation #subtitle{color:var(--message)}
+.simulation #draftHelp{font:12px/1.5 var(--mono);color:var(--ink);display:block;overflow-wrap:anywhere}
+.simulation .bottom .id{flex:1}
+.simulation .legend #address{user-select:text}
+#compose #simulate{width:17px;height:17px;margin:0;accent-color:var(--message)}
+#compose label.simulate{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer;margin:4px 0}
+#compose #to:disabled{opacity:.55}
+@media screen and (max-width:640px){
+ .simulation .tools{margin-left:0}
+ .simulation .bottom .id{flex-basis:100%}
+}
+@media print{
+ .simulation #subtitle{color:#8c4100}
+ .simulation #draftHelp{font-size:8pt}
+ .simulation #raw mark.message{background:#ffefd8!important}
+ .simulation #raw mark.target{background:#e2f2ff!important}
+ .simulation.hexOnly .bar{display:block}
+}
 </style>
 </head>
 <body>
@@ -220,6 +239,7 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
     <input id="sats" type="text" inputmode="numeric" maxlength="16" autocomplete="off">
     <label for="to">Adresse publique de la SATSCARD (facultatif)</label>
     <input id="to" type="text" placeholder="bc1q…" maxlength="42" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <label class="simulate"><input type="checkbox" id="simulate">Simuler une transaction complète avec une adresse de test</label>
     <div class="composeRow"><span id="count"></span><button type="submit" class="primary">Afficher la maquette</button></div>
     <p class="hint">Aperçu local sans envoi à Bitcoin. Le lien et le QR code contiennent le texte et les valeurs renseignées.</p>
   </form>
@@ -342,7 +362,7 @@ function sharedURL(){
   if(!current||!/^https?:$/.test(location.protocol))return '';
   const url=new URL(location.href);
   url.search='';
-  if(current.draft){
+  if(current.draft||current.simulation){
     url.hash=new URLSearchParams(current.fields).toString();
     return url.href;
   }
@@ -354,7 +374,7 @@ function sharedURL(){
 function showCode(){
   const url=sharedURL(),container=$('qrBox');
   $('qrDownload').removeAttribute('href');
-  $('qrCode').setAttribute('aria-label',current?.draft?'QR code du brouillon local':'QR code de la transaction');
+  $('qrCode').setAttribute('aria-label',current?.simulation?'QR code de la simulation':current?.draft?'QR code du brouillon local':'QR code de la transaction');
   container.hidden=true;
   if(!url)return;
   try{
@@ -363,7 +383,7 @@ function showCode(){
     ctx.fillStyle='#111b16';
     rows.forEach((row,y)=>row.forEach((bit,x)=>{if(bit)ctx.fillRect((x+4)*10,(y+4)*10,10,10)}));
     $('qrDownload').href=canvas.toDataURL('image/png');
-    $('qrDownload').download=current.draft?'bitcoin-apercu.png':'bitcoin-'+current.txid.slice(0,12)+'.png';
+    $('qrDownload').download=current.simulation?'bitcoin-simulation.png':current.draft?'bitcoin-apercu.png':'bitcoin-'+current.txid.slice(0,12)+'.png';
     container.hidden=false;
   }catch{container.hidden=true}
 }
@@ -447,9 +467,9 @@ function recipientPart(o){
   }else return null;
   return {start:o.start+skip,end:o.start+skip+length,type};
 }
-// Rebuild the mainnet address from the exact program highlighted in the dump.
+// Rebuild the address from the exact program highlighted in the dump.
 // BIP 173 for v0, BIP 350 for v1–16. Expand the "bc" prefix as 3,3,0,2,3.
-function witnessAddress(version,program){
+function witnessAddress(version,program,hrp='bc'){
   const alphabet='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
   const generators=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
   const words=[version];
@@ -461,14 +481,15 @@ function witnessAddress(version,program){
   }
   if(bits)words.push((pending<<(5-bits))&31);
   let checksum=1;
-  for(const v of [3,3,0,2,3,...words,0,0,0,0,0,0]){
+  const prefix=[...hrp].map(ch=>ch.charCodeAt(0));
+  for(const v of [...prefix.map(n=>n>>>5),0,...prefix.map(n=>n&31),...words,0,0,0,0,0,0]){
     const high=checksum>>>25;
     checksum=((checksum&0x1ffffff)<<5)^v;
     for(let i=0;i<5;i++)if(high&(1<<i))checksum^=generators[i];
   }
   checksum^=version===0?1:0x2bc830a3;
   for(let i=5;i>=0;i--)words.push((checksum>>>(5*i))&31);
-  return 'bc1'+words.map(word=>alphabet[word]).join('');
+  return hrp+'1'+words.map(word=>alphabet[word]).join('');
 }
 async function legacyAddress(prefix,hash){
   const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
@@ -564,7 +585,7 @@ function explain(field){
     }else if(field==='target'){
       line.append(el('div','',r.type+' · '+sat(pay.value)+' · '+btc(pay.value)));
       if(pay.addr){
-        const label=pay.derived?'Adresse calculée à partir des octets bleus':'Adresse fournie par l’explorateur';
+        const label=view.simulation?'Adresse de test calculée à partir des octets bleus':pay.derived?'Adresse calculée à partir des octets bleus':'Adresse fournie par l’explorateur';
         line.append(el('div','',label+' → '+pay.addr));
       }
     }else if(decoded.has(r.i)){
@@ -844,15 +865,88 @@ function drawGift(printing){
   }
   raw.textContent='';raw.append(frag);$('allBytes').hidden=true;
 }
+// An explicitly local fixture. No funds, network requests, signing or broadcasting.
+// The previous output index 0xffffffff is deliberately impossible. The bytes
+// shaped like a SegWit witness are illustrative and do not authenticate anything.
+function simulationData(g){
+  if(g.address)throw Error('Pour la simulation, laisse le champ de la SATSCARD vide.');
+  if(!g.amount)throw Error('Saisis le montant à simuler en satoshis.');
+  const n=g.data.b.length;
+  const length=n<253?[n]:n<65536?[253,n&255,n>>>8]:[254,n&255,(n>>>8)&255,n>>>16,0];
+  const previous='3e032918ca4c4c5bda4a5a76607f86c2369de4f1ce4731aca6ba344eae517b74';
+  const input='02000000000101'+previous+'ffffffff00fdffffff02';
+  const message='0000000000000000'+hx(length)+hx(g.data.b);
+  // Public P2WPKH example program from BIP 173, encoded with the testnet prefix.
+  const destination='751e76e8199196d454941c45d1b3a323f1433bd6';
+  const amount=hx(g.amountBytes)+'160014'+destination;
+  const witness='02483045022100bba06cc3103ec295a723daef48d428919868986064f099ba9b41a0804aaef565'+
+    '02200d89854c61bcb91be0a54929d66ca461c212f0a3377c3c86e7ddb97c399a0f4d01'+
+    '210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
+  const raw=input+message+amount+witness+'00000000';
+  const parsed=parseRaw(raw);
+  const addr=witnessAddress(0,parsed.out[1].script.subarray(2),'tb');
+  const vout=[{value:0},{value:parsed.out[1].value,scriptpubkey_address:addr,derived:true}];
+  return {raw,parsed,ann:annotations(parsed,vout,''),tx:{vout},fields:{...g.fields,sim:'1'},simulation:true};
+}
+function showSimulation(g){
+  const sim=simulationData(g);
+  view=sim;
+  current={simulation:true,raw:sim.raw,fields:sim.fields};
+  const {parsed,ann}=sim;
+  const pay=ann.payments[0];
+  previewMode(false);
+  $('certificate').classList.add('simulation');
+  document.title='bc_nasch · Transaction brute · Simulation';
+  $('edit').hidden=false;
+  set('messageLabel','Message · '+g.encoding);
+  set('message',ann.messages[0].text);
+  set('valueLabel','Montant simulé · sortie #1');
+  set('amount',sat(pay.value));
+  set('amountBtc',btc(pay.value));
+  $('amountRaw').hidden=false;
+  const offset=parsed.out[1].valueStart;
+  set('amountRaw',hx(parsed.b.subarray(offset,offset+8)));
+  set('addressLabel','Adresse de test · sortie #1');
+  set('address',pay.addr);
+  set('subtitle','Simulation · Non publiée sur Bitcoin · '+num(parsed.b.length)+' octets');
+  set('txid','');$('explorer').hidden=true;$('explorer').removeAttribute('href');
+  set('draftHelp','Transaction fictive · Aucun paiement');
+  set('source','Adresse de test. Ne pas envoyer de fonds.');
+  $('raw').setAttribute('aria-label','Transaction fictive complète en hexadécimal et ASCII');
+  $('copyHex').title='Copier tous les octets de la simulation';
+  for(const btn of document.querySelectorAll('.legend button')){
+    btn.disabled=false;btn.title='Repérer ces octets et afficher leur décodage';
+  }
+  const meta=$('metadata');
+  meta.textContent='';
+  const pair=(label,value)=>meta.append(el('dt','',label),el('dd','',value));
+  pair('Statut','Simulation locale, sans inscription sur Bitcoin.');
+  pair('Structure','Une entrée fictive, deux sorties, témoin SegWit simulé.');
+  pair('Message',num(g.data.size)+' octets '+g.encoding);
+  pair('Script OP_RETURN',hx(g.data.b));
+  pair('Sortie #1',sat(pay.value)+' · '+pay.addr);
+  pair('Destinataire','Adresse de test issue du BIP 173. Ne pas utiliser pour un versement.');
+  $('empty').hidden=true;$('certificate').hidden=false;$('print').disabled=false;
+  showSearch(false);explain(null);drawBytes();showCode();
+  // A local fingerprint, never linked to a block explorer or presented as a confirmation.
+  computeTxid(parsed.core).then(id=>{
+    if(!id||view!==sim)return;
+    set('draftHelp','TXID simulé · '+id);
+    pair('TXID simulé',id);
+  }).catch(()=>{});
+}
 function preview(params){
   ++requestNo;reset();notice('');$('submit').disabled=false;
   $('chooser').hidden=true;$('filter').hidden=true;
   historyAddress='';addressHistory=[];cursor=null;$('query').value='';
+  const simulate=params.get('sim')==='1';
+  $('simulate').checked=simulate;
   const text=params.get('message');
   $('draftText').value=text;$('sats').value=params.get('sats')||'';$('to').value=params.get('to')||'';
-  countDraft();
+  syncSimulation();countDraft();
   try{
     const draft=giftData(text,params.get('sats'),params.get('to'));
+    if(simulate){showSimulation(draft);return}
     const {amount,address,amountBytes,data,encoding,fields}=draft;
     const layout=giftLayout(draft);
     view={draft,layout,ann:{ranges:layout.ranges}};
@@ -935,6 +1029,7 @@ $('share').onclick=()=>{
 };
 $('copyHex').onclick=()=>current&&copy(current.raw);
 function previewMode(yes){
+  $('certificate').classList.remove('simulation');
   $('certificate').classList.toggle('draft',yes);
   set('heading','Transaction brute');
   $('mode').title=yes?'Afficher uniquement le script OP_RETURN':'Afficher et imprimer uniquement les octets';
@@ -987,11 +1082,23 @@ $('compose').onsubmit=e=>{
   if(!text.trim()){notice('Écris un message à prévisualiser.');return}
   const fields=new URLSearchParams({message:text});
   if($('sats').value.trim())fields.set('sats',$('sats').value.trim());
-  if($('to').value.trim())fields.set('to',$('to').value.trim());
+  if($('simulate').checked){
+    if(!fields.has('sats')){notice('Saisis le montant à simuler en satoshis.');return}
+    fields.set('sim','1');
+  }else if($('to').value.trim())fields.set('to',$('to').value.trim());
   try{giftData(text,fields.get('sats'),fields.get('to'))}catch(err){notice(err.message);return}
   const hash='#'+fields.toString();
   if(location.hash===hash)loadFromURL();else location.hash=hash;
 };
+function syncSimulation(){
+  const simulate=$('simulate').checked;
+  $('to').disabled=simulate;
+  $('to').placeholder=simulate?'Adresse de test automatique':'bc1q…';
+  $('sats').required=simulate;
+  document.querySelector('label[for="sats"]').textContent=simulate?'Montant à simuler en satoshis':'Montant prévu en satoshis (facultatif)';
+  document.querySelector('#compose button').textContent=simulate?'Afficher la simulation':'Afficher la maquette';
+}
+$('simulate').onchange=syncSimulation;
 $('draftText').oninput=countDraft;
 $('edit').onclick=openDraftForm;
 window.addEventListener('hashchange',loadFromURL);

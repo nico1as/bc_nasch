@@ -153,3 +153,29 @@ for(const address of [context.card.slice(0,-1)+'x','bC1'+context.card.slice(3),'
   assert.throws(()=>vm.runInContext("giftData('OK','1',badAddress)",context),/adresse/i);
 }
 console.log('PASS — Layout offsets, ASCII and UTF-8, unavailable fields, amount validation and address checksum.');
+
+for(const size of [1,75,76,78,249,250,256]){
+  context.size=size;
+  const sim=vm.runInContext("simulationData(giftData('x'.repeat(size),'400000',''))",context);
+  assert.equal(sim.simulation,true);
+  assert.equal(sim.fields.sim,'1');
+  assert.match(sim.raw,/^[a-f0-9]+$/);
+  assert.equal(sim.parsed.ni,1);
+  assert.equal(sim.parsed.no,2);
+  assert.equal(sim.raw.slice(2*39,2*43),'ffffffff');
+  assert.equal(sim.ann.messages[0].text,'x'.repeat(size));
+  assert.equal(sim.ann.payments[0].addr,'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx');
+  assert.equal(sim.ann.payments[0].value,400000);
+  const val=sim.ann.ranges.find(x=>x.field==='value');
+  assert.equal(sim.raw.slice(val.start*2,val.end*2),'801a060000000000');
+  const target=sim.ann.ranges.find(x=>x.field==='target');
+  assert.equal(sim.raw.slice(target.start*2,target.end*2),'751e76e8199196d454941c45d1b3a323f1433bd6');
+  if(size===78){
+    assert.equal(sim.raw.slice(116,122),'6a4c4e');
+    assert.equal(sim.parsed.b.length,282);
+    assert.deepEqual(Array.from(sim.ann.ranges,r=>[r.start,r.end]),[[61,139],[139,147],[150,170]]);
+  }
+}
+assert.throws(()=>vm.runInContext("simulationData(giftData('ok','123',card))",context));
+assert.throws(()=>vm.runInContext("simulationData(giftData('ok','',''))",context));
+console.log('PASS — offline simulation, testnet address, amount and byte ranges.');
