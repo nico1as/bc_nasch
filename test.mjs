@@ -40,3 +40,38 @@ const matrix=vm.runInContext("qrMatrix('https://nico1as.github.io/bc_nasch/#tx=a
 assert.equal(crypto.createHash('sha256').update(Buffer.from(matrix.flat())).digest('hex'),'9bf5ffe2320a7a04ef20645f71c8b0b245ab397fa642463b13357423a7096f69');
 assert.throws(()=>vm.runInContext("qrMatrix('x'.repeat(272))",context));
 console.log('PASS — QR version 10-L, 57 × 57 modules.');
+
+// Same script structure and byte offsets as the Christmas example. Synthetic
+// input and witness data keep the tests independent of all network providers.
+const prefix='02000000000101'+'aa'.repeat(32)+'0000000000ffffffff';
+const witness='01010100000000';
+const greeting='4d65727279204368726973746d617321';
+const op='00'.repeat(8)+'126a10'+greeting;
+const payment='b20b000000000000160014'+'ab'.repeat(20);
+const fixture=prefix+'02'+op+payment+witness;
+const samples=vm.runInContext(`(()=>{
+  const parsed=parseRaw('${fixture}');
+  const ann=annotations(parsed,[{},{scriptpubkey_address:'target'}],'');
+  return ann.ranges.map(r=>[r.field,r.start,r.end,hx(parsed.b.slice(r.start,r.end))]);
+})()`,context);
+assert.deepEqual(JSON.parse(JSON.stringify(samples)),[
+ ['message',60,76,greeting],['value',76,84,'b20b000000000000'],['target',87,107,'ab'.repeat(20)]
+]);
+const change='801a060000000000225120'+'fa'.repeat(32);
+const multi=prefix+'03'+payment+op+change+witness;
+const selected=vm.runInContext(`(()=>{
+  const parsed=parseRaw('${multi}');
+  return annotations(parsed,[{scriptpubkey_address:'change'},{},{scriptpubkey_address:'card'}],'card')
+})()`,context);
+assert.equal(selected.payments.length,1);
+assert.equal(selected.payments[0].value,400000);
+assert.equal(selected.payments[0].target.type,'Taproot · clé de sortie');
+assert.equal(selected.messages[0].text,'Merry Christmas!');
+assert.equal(selected.ranges.filter(r=>r.field==='value').length,1);
+assert.equal(selected.ranges.find(r=>r.field==='value').i,2);
+assert.equal(selected.payments[0].target.end-selected.payments[0].target.start,32);
+assert.throws(()=>vm.runInContext("pushes(hexBytes('6a4c02ff'))",context));
+const r1=vm.runInContext("annotations(parseRaw('"+result.raw+"'),[{},{}],'')",context);
+assert.equal(r1.payments[0].target.start,59);
+assert.equal(r1.messages[0].text,'Joyeux Noël 2026 !\nPapa');
+console.log('PASS — raw offsets, cross-row value, P2PKH, P2WPKH, Taproot, change isolation.');

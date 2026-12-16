@@ -2,46 +2,206 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>bc_nasch — Une inscription Bitcoin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>bc_nasch · Transaction brute Bitcoin</title>
 <style>
-:root{--ink:#17231f;--muted:#60706a;--paper:#f9f8f3;--line:#d7dcd3;--orange:#b85b29;--green:#24654d;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
-*{box-sizing:border-box}body{margin:0;background:#e8ebe4;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55}button,input,select{font:inherit}button,a,input,select{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6a14e;outline-offset:3px}a{color:inherit;text-underline-offset:3px}button{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;padding:.7rem 1rem;cursor:pointer;font-weight:650}button:hover{background:#32473d}button:disabled{opacity:.5;cursor:default}button.secondary{color:var(--ink);background:transparent;border-color:var(--line)}button.secondary:hover{background:#e2e8de}.shell{max-width:1120px;padding:26px 26px 60px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.brand{font-family:var(--mono);letter-spacing:-.06em;font-size:1.25rem;font-weight:800}.brand span{color:var(--orange)}.network{display:flex;align-items:center;gap:8px;font-size:.73rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}.network i{height:8px;width:8px;border-radius:50%;background:#35805d;display:inline-block}.search-area{margin-bottom:20px}.search-area label{display:block;font-weight:700;font-size:.8rem;margin-bottom:7px}.search-row{display:flex;gap:8px}input{width:100%;min-width:0;background:#fcfcf8;border:1px solid var(--line);border-radius:4px;padding:11px 12px;color:var(--ink);font-family:var(--mono);font-size:.83rem}button.example{white-space:nowrap}.hint{font-size:.78rem;color:var(--muted);margin:7px 0 0}.notice{font-size:.82rem;padding:10px 12px;background:#fff2db;border-left:3px solid var(--orange);margin-top:12px;overflow-wrap:anywhere}.chooser{margin-top:12px;padding:12px;background:#f4f6ef;border:1px solid var(--line)}.chooser select{display:block;max-width:100%;width:100%;padding:8px;margin:6px 0}.actions{display:flex;justify-content:flex-end;gap:8px;margin:12px 0}.sheet{background:var(--paper);border:1px solid #c8d0c4;box-shadow:0 12px 50px #12241a12;padding:clamp(23px,5.5vw,67px);position:relative}.folio{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;border-bottom:1px solid var(--ink);padding-bottom:18px}.folio .symbol{font-family:Georgia,serif;font-size:2.2rem;line-height:1;font-weight:bold;color:var(--orange)}.kicker{font:600 .72rem/1.5 var(--mono);letter-spacing:.105em;text-transform:uppercase;color:var(--muted)}.folio .right{text-align:right;font:500 .72rem/1.5 var(--mono);color:var(--muted)}.title{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(2rem,4.8vw,3.8rem);line-height:1.02;letter-spacing:-.04em;margin:28px 0 12px}.subtitle{color:var(--muted);font-size:.87rem;margin:0 0 26px}.hero{display:grid;grid-template-columns:1fr 1.15fr;border:1px solid var(--line);background:#f1f1e8;margin:26px 0 28px}.amount,.message{padding:24px;min-width:0}.amount{border-right:1px solid var(--line)}.amount .number{font-size:clamp(2rem,4.8vw,3.75rem);font-family:Georgia,serif;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums;margin:12px 0 3px;overflow-wrap:anywhere}.unit{font-family:var(--mono);font-size:.79rem;color:var(--muted)}.message{display:flex;flex-direction:column;justify-content:center}.message q{quotes:none;font:italic 1.55rem/1.24 Georgia,serif;margin:12px 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}.message .unit{overflow-wrap:anywhere}.section{margin-top:28px}.section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:12px}.section h2{margin:0;font:500 1.25rem Georgia,serif}.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 22px}.field dt{font-size:.71rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:3px}.field dd{font:500 .83rem/1.55 var(--mono);margin:0;overflow-wrap:anywhere}.wide{grid-column:1/-1}.confirmed{color:var(--green)}.tx-outputs{display:grid;gap:6px}.output{display:grid;grid-template-columns:65px minmax(0,1fr) max-content;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font:500 .73rem/1.5 var(--mono)}.output .addr{overflow-wrap:anywhere}.output .label{color:var(--muted);font-size:.65rem;letter-spacing:.02em}.selected{background:#e9efe5}.data-block{padding:12px;background:#edf0e9;border-left:3px solid #789682;margin-bottom:9px;overflow-wrap:anywhere}.data-block .payload{font:500 .79rem/1.6 var(--mono);color:var(--orange)}.hex-panel{margin-top:8px;padding:16px;background:#192720;color:#c5d5c9;border-radius:3px;font:500 clamp(.57rem,1.26vw,.77rem)/1.9 var(--mono);overflow-x:auto}.hex-line{display:grid;grid-template-columns:5ch max-content 16ch;gap:1.8ch;width:max-content;white-space:pre}.offset{color:#8aa08e}.hex-line mark{background:#f2c08c;color:#2d2119;border-radius:2px}.ascii{color:#9eafa2}.legend{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);margin:7px 0}.swatch{width:16px;height:12px;border-radius:2px;background:#f2c08c;display:inline-block}.footer{margin-top:30px;padding-top:13px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:.73rem;color:var(--muted)}.footer div:first-child{max-width:72%}.footer strong{color:var(--ink)}.proof{font:.72rem/1.4 var(--mono);margin-top:10px;color:var(--muted)}.empty{text-align:center;padding:64px 10px 30px}.empty .symbol{font:400 3.2rem Georgia,serif;color:var(--orange)}.empty h1{font:400 2.4rem Georgia,serif;margin:8px 0 12px}.empty p{color:var(--muted);max-width:510px;margin:auto}.muted{color:var(--muted)}[hidden]{display:none!important}.print-only{display:none}
-@media(max-width:680px){.shell{padding:17px 12px 36px}.top{margin-bottom:22px}.search-row{flex-wrap:wrap}.search-row input{flex:1 1 100%}.search-row button{flex:1}.sheet{padding:22px 18px}.hero{grid-template-columns:1fr}.amount{border-right:0;border-bottom:1px solid var(--line)}.meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.amount,.message{padding:19px}.output{grid-template-columns:48px minmax(0,1fr);gap:3px 8px}.output .value{grid-column:2}.hex-panel{padding:12px;font-size:.61rem}.footer{flex-direction:column}.footer div:first-child{max-width:none}.actions button{flex:1}}
-@media print{@page{size:A4;margin:13mm}body{background:#fff;font-size:10pt}.shell{max-width:none;margin:0;padding:0}.top,.search-area,.actions,.no-print{display:none!important}.sheet{padding:0;border:0;box-shadow:none;background:#fff}.title{font-size:30pt;margin:17px 0 8px}.folio{padding-bottom:10px}.hero{margin:14px 0;break-inside:avoid}.amount,.message{padding:13px}.amount .number{font-size:28pt}.message q{font-size:17pt}.section{margin-top:16px}.section h2{font-size:13pt}.section-heading{margin-bottom:8px;padding-bottom:5px}.meta{gap:9px 16px}.field dd{font-size:8pt}.output{font-size:7.5pt;padding:4px 0;break-inside:avoid}.data-block{padding:7px;break-inside:avoid}.hex-panel{background:white;color:#24332b;border:1px solid #d5dad3;padding:8px;font-size:7pt;line-height:1.35;overflow:visible}.hex-line{break-inside:avoid}.hex-line mark{color:#000}.offset,.ascii{color:#65736b}.footer{margin-top:15px;font-size:7pt;break-inside:avoid}.print-only{display:block}.hero,.data-block,.hex-line mark,.swatch,.selected{-webkit-print-color-adjust:exact;print-color-adjust:exact}.section-heading{break-after:avoid}.field{break-inside:avoid}}
-
-.pick{font:inherit;text-align:left;background:none;color:var(--green);border:none;overflow-wrap:anywhere;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
-.pick:hover{background:#e8ede6}.folio{align-items:center}
-#qrBox{text-align:center;display:grid;justify-items:center;gap:3px;font-size:.73rem}
-#qrCode{display:block;width:130px;height:130px;image-rendering:pixelated}
-@media(max-width:680px){.folio .right{font-size:.64rem;max-width:15ch}.folio .symbol{font-size:1.75rem}.folio .kicker{font-size:.65rem}.folio{gap:7px;flex-wrap:wrap}#qrCode{width:104px;height:104px}#qrBox{font-size:.65rem}.search-row button{padding:.75rem .4rem;font-size:.86rem}}
-@media print{.pick{color:inherit;text-decoration:none;padding:0}#qrCode{width:28mm;height:28mm}.folio{padding-bottom:4px}.title{font-size:25pt;margin:9px 0}.title br{display:none}.subtitle{margin:0 0 5px}.hero{margin:9px 0}.section{margin-top:11px}.section h2{font-size:12pt}.section-heading{margin-bottom:5px}.meta{margin:7px 0}.footer{margin-top:8px}.hex-panel{font-size:7.6pt;line-height:1.28}.hex-line mark{font-weight:bold;text-decoration:underline}}
+:root{
+ --paper:#0e1515;--panel:#131d1e;--ink:#eef3ed;--muted:#a2b3b0;--line:#2d3b3b;
+ --message:#ffb36b;--value:#73dfab;--target:#8ec9ff;--tone:#d9e4df;
+ --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font-family:system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55}
+button,a,input,select,summary{font:inherit;touch-action:manipulation}
+button,a,summary,select{cursor:pointer}
+a{color:inherit;text-underline-offset:4px}
+button,input,select{border-radius:7px;border:1px solid var(--line);padding:10px 14px;color:inherit;background:var(--panel);min-width:0}
+button:hover,a:hover,summary:hover{color:white;border-color:#789591}
+button:disabled{opacity:.55;cursor:default}
+.primary{color:#10231f;background:#d8eee4;font-weight:650;border-color:#d8eee4}
+.primary:hover{color:#0e1916;background:white}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+main{width:min(980px,100%);margin:0 auto;padding:0 28px 32px}
+header,.nav,.bar,.tools,.search,.bottom,.title,.qr{display:flex;align-items:center;gap:10px}
+header,.bar,.bottom{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{font:700 19px var(--mono);letter-spacing:-.05em;display:flex;align-items:center;gap:9px}
+.brand b{display:grid;place-items:center;background:var(--message);color:#15201e;width:29px;height:29px;border-radius:50%;font:700 22px/1 system-ui;transform:rotate(12deg)}
+.nav button,.tools button,.qr a,#more{font-size:13px;font-weight:540}
+.nav button,.tools button{padding:8px 13px}
+#searchToggle,.tools button{background:none}
+#lookup{padding:20px 0 0}
+#query{flex:1;font-family:var(--mono);font-size:14px;width:100%;height:46px}
+.search button{white-space:nowrap;font-size:14px;height:46px}
+.hint,.status,.note,.bottom,.detail{font-size:13px;color:var(--muted)}
+.hint{margin:7px 0 0}
+#notice{margin:16px 0;color:var(--message);overflow-wrap:anywhere}
+#chooser,#filter{margin:14px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+label,select{font-size:13px}
+select{max-width:100%;flex:1;font-family:var(--mono);text-overflow:ellipsis}
+.bar{margin:23px 0 14px;flex-wrap:wrap}
+h1{font-size:clamp(20px,3vw,26px);font-weight:550;letter-spacing:-.04em;margin:0}
+.status{font:12px/1.5 var(--mono);margin:3px 0 0}
+#mode[aria-pressed=true]{background:#d8eee4;color:#14251e}
+#filter{margin:6px 0 14px}
+.message{--tone:var(--message)}
+.value{--tone:var(--value)}
+.target{--tone:var(--target)}
+.legend{display:grid;grid-template-columns:1fr .95fr 1.08fr;border:1px solid var(--line);border-bottom:0;border-radius:11px 11px 0 0;background:var(--panel)}
+.legend button{display:flex;text-align:left;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:4px;border:0;border-radius:0;color:var(--tone);padding:14px 18px;font:14px/1.45 var(--mono);background:transparent}
+.legend button+button{border-left:1px solid var(--line)}
+.legend button:first-child{border-top-left-radius:10px}
+.legend button:last-child{border-top-right-radius:10px}
+.legend button:enabled:hover,.legend button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 8%,transparent)}
+.legend button[aria-pressed=true]{box-shadow:inset 0 -3px var(--tone)}
+.legend button:focus-visible{outline-offset:-4px}
+.legend small{font:540 12px/1.4 system-ui;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.legend small:before{content:'';background:var(--tone);width:9px;height:9px;border-radius:50%;flex:none}
+.legend span{overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.legend #amount{font-weight:600}
+#info{font:13px/1.65 var(--mono);padding:13px 18px;border:1px solid var(--line);border-bottom:0;overflow-wrap:anywhere;color:var(--tone);white-space:pre-wrap;max-height:230px;overflow:auto}
+#info div+div{margin-top:8px}
+.dump{border:1px solid var(--line);border-radius:0 0 11px 11px;overflow:hidden;background:#101919}
+#raw{padding:15px 0 17px;color:#d9e4e0;font:500 clamp(11px,1.85vw,18px)/1.78 var(--mono);font-variant-ligatures:none;overflow:auto;tab-size:2}
+.line{width:max-content;margin:auto;display:grid;grid-template-columns:5ch 47ch 16ch;column-gap:3.2ch;white-space:pre;break-inside:avoid}
+.offset,.ascii,.ruler{color:#93a9a4}
+.offset,.ruler{user-select:none}
+.ruler{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line);color:#829c96}
+.line .ascii{border-left:1px solid var(--line);padding-left:1.35ch;margin-left:-1.35ch}
+mark{color:var(--tone);background:color-mix(in srgb,var(--tone) 14%,transparent);border-radius:2px;font-weight:680;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark:hover{background:color-mix(in srgb,var(--tone) 33%,transparent)}
+#raw[data-focus] mark{color:#a7b9b4;background:transparent;font-weight:500}
+#raw[data-focus=message] mark.message,#raw[data-focus=value] mark.value,#raw[data-focus=target] mark.target{color:#121e1d;background:var(--tone);font-weight:700}
+.hexOnly #raw{padding:21px 24px;line-height:1.9;letter-spacing:.025em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-all}
+.hexOnly .dump{border-radius:10px}
+.hexOnly .legend,.hexOnly #info,.hexOnly .bottom,.hexOnly details,.hexOnly #filter{display:none}
+.bottom{padding-top:17px;align-items:center;gap:16px}
+.bottom .id{min-width:0;overflow-wrap:anywhere}
+#txid{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+#source{display:block;margin-top:3px}
+.qr{flex:none}
+.qr canvas{width:91px;height:91px;image-rendering:pixelated}
+.qr a{max-width:95px}
+details{border-top:1px solid var(--line);margin-top:16px;padding:13px 0}
+summary{font-size:14px;color:var(--muted)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 20px}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
+#allBytes{margin:12px auto;display:block}
+#empty{padding:48px 0 0;font:15px/1.7 var(--mono);color:var(--muted)}
+@media(max-width:850px){
+ main{padding:0 17px 22px}
+ .line{column-gap:2ch}
+ .legend button{font-size:13px;padding:12px}
+ .legend small{font-size:12px}
+}
+@media(max-width:640px){
+ main{padding:0 12px 25px}
+ header{padding:15px 0}
+ .brand{font-size:16px;gap:6px}.brand b{width:24px;height:24px;font-size:18px}
+ .nav,.tools,.search{gap:6px}
+ .nav button,.tools button,#more{font-size:12px;padding:9px 10px}
+ .bar{margin:15px 0 10px;align-items:flex-start}
+ .bar>div:first-child{display:contents}
+ .bar h1{order:1;align-self:center;font-size:18px}
+ .bar .tools{order:2;margin-left:auto}
+ .bar .status{width:100%;margin:0;order:3;font-size:11px}
+ #lookup{padding:12px 0 0}
+ .search{flex-wrap:wrap}#query{flex:1 0 100%;font-size:13px}
+ .search button{flex:1;padding:8px;font-size:13px;height:auto}
+ #chooser label,#filter label{width:100%}
+ .hint{font-size:12px}
+ .legend{grid-template-columns:1.15fr 1fr}
+ .legend button{padding:10px 11px;font-size:13px;gap:3px}
+ .legend button.target{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);border-radius:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+ #raw{font-size:clamp(11px,3.8vw,16px);line-height:1.75;padding:12px 0}
+ .line{grid-template-columns:5ch 23ch 8ch;column-gap:1.6ch}
+ .line .ascii{padding-left:.8ch;margin-left:-.8ch}
+ .hexOnly #raw{padding:14px}
+ #info{font-size:12px;padding:10px 12px}
+ .bottom{align-items:flex-start;flex-wrap:wrap}
+ .qr canvas{width:130px;height:130px}
+ .qr a{max-width:initial}
+ dl{display:block}dd{margin:3px 0 12px}
+}
+@media(max-width:370px){.bar h1{font-size:16px}.tools button,.nav button{padding:8px 7px}.line{column-gap:1.3ch}#raw{font-size:3.72vw}}
+@media print{
+ @page{size:A4;margin:13mm}
+ :root{color-scheme:light;--paper:#fff;--muted:#495355;--ink:#151e22;--line:#cbd1d1;--panel:#fff;--value:#07613e;--target:#0958a3;--message:#9a4206}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{max-width:none;width:100%;padding:0}
+ header,#lookup,#notice,#chooser,#filter,.tools,details,#info,#qrDownload,#allBytes,#empty{display:none!important}
+ .bar{margin:0 0 14px;display:block}
+ .bar h1{font-size:19pt}
+ .bar .status{font-size:9pt}
+ .legend{grid-template-columns:1fr 1fr 1.2fr;break-inside:avoid}
+ .legend button,.legend button.target{display:block;grid-column:auto;border:0;box-shadow:none!important;border-radius:0;background:white!important;font-size:9pt;padding:9pt;opacity:1}
+ .legend button+button,.legend button.target{border-left:1px solid var(--line)}
+ .legend small{font-size:8pt;margin-bottom:5px}
+ .legend span{display:block;overflow:visible;white-space:pre-wrap}
+ .dump{overflow:visible;background:#fff}
+ #raw{overflow:visible;font-size:10pt;line-height:1.65;color:#182328;padding:10pt 0}
+ .line{grid-template-columns:5ch 47ch 16ch;column-gap:2.4ch}
+ .line .ascii,.ruler,.offset{color:#546361}
+ #raw mark,#raw[data-focus] mark,#raw[data-focus] mark[class]{color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 12%,white)!important;font-weight:bold;text-decoration:underline;text-underline-offset:2px}
+ .bottom{flex-wrap:nowrap;break-inside:avoid;align-items:center;font-size:8pt}
+ #txid{font-size:8pt}.qr canvas{width:30mm;height:30mm}
+ .hexOnly .bar{display:none}
+ .hexOnly .dump{border:none}
+ .hexOnly #raw{padding:0;font-size:11pt}
+}
 </style>
 </head>
 <body>
-<main class="shell">
-<header class="top"><div class="brand">bc<span>_</span>nasch</div><div class="network"><i></i> Bitcoin · Mainnet</div></header>
-<section class="search-area" aria-label="Recherche Bitcoin">
-<form id="searchForm"><label for="query">Transaction ou adresse publique de la SATSCARD</label><div class="search-row"><input id="query" placeholder="TxID (64 caractères) ou adresse Bitcoin…" autocapitalize="off" autocomplete="off" spellcheck="false" required><button id="submit">Lire la blockchain</button><button type="button" class="secondary example" id="example">Exemple réel</button></div></form>
-<p class="hint">Saisis uniquement une adresse publique ou un TXID. Les recherches sont transmises à mempool.space ou à Blockstream.</p>
-<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-<div class="chooser" id="chooser" hidden><label for="choice">Versements reçus par cette adresse</label><select id="choice"></select><button type="button" class="secondary" id="more" hidden>Charger les transactions antérieures</button></div>
+<main>
+<header>
+  <div class="brand"><b aria-hidden="true">₿</b>bc_nasch</div>
+  <div class="nav"><button id="searchToggle" aria-controls="lookup" aria-expanded="false">Rechercher</button>
+    <button id="print" class="primary" disabled>Imprimer / PDF</button></div>
+</header>
+<section id="lookup" hidden>
+  <form id="searchForm" class="search">
+    <input id="query" aria-label="Transaction ou adresse publique de la SATSCARD" placeholder="TXID ou adresse Bitcoin publique" autocapitalize="off" autocomplete="off" spellcheck="false" required>
+    <button id="submit" class="primary">Afficher</button>
+    <button type="button" id="example">Exemple réel</button>
+  </form>
+  <p class="hint">Les recherches sont envoyées à mempool.space ou Blockstream. Ne saisis jamais de clé privée.</p>
 </section>
-<div class="actions" id="actions" hidden><button class="secondary" id="share">Copier le lien</button><button id="print">Imprimer / PDF</button></div>
-<article class="sheet">
-<div class="folio"><div><div class="symbol">₿</div><div class="kicker">Archive Bitcoin</div></div><div class="right" id="folioBlock">MAINNET<br>DOCUMENT DE LECTURE</div><div id="qrBox" hidden><canvas id="qrCode" width="650" height="650" aria-label="QR code pour relire cette transaction"></canvas><a id="qrDownload" class="no-print" download>Télécharger le QR code</a></div></div>
-<div id="empty" class="empty"><div class="symbol">✦</div><h1>Une inscription dans le temps.</h1><p>Un versement, un message et les données de la transaction originale. Saisis une adresse SATSCARD ou explore l'exemple réel pour découvrir le certificat.</p></div>
-<div id="certificate" hidden>
-<h1 class="title">Une inscription <br>dans la blockchain.</h1>
-<p id="subtitle" class="subtitle">Transaction Bitcoin · enregistrement public</p>
-<div class="hero"><div class="amount"><div class="kicker" id="amountLabel">Montant reçu</div><div id="amount" class="number">—</div><div class="unit">SATOSHIS · <span id="btc">—</span> BTC</div></div><div class="message"><div class="kicker">Message inscrit · OP_RETURN</div><q id="message">—</q><div class="unit" id="messageSub"></div></div></div>
-<section class="section"><div class="section-heading"><h2>Identification de la transaction</h2><span class="kicker" id="status">—</span></div><dl class="meta"><div class="field"><dt>Bloc</dt><dd id="height">—</dd></div><div class="field"><dt>Date du bloc (UTC)</dt><dd id="date">—</dd></div><div class="field"><dt>Confirmations</dt><dd id="confirmations">—</dd></div><div class="field"><dt>Frais</dt><dd id="fee">—</dd></div><div class="field"><dt>Taille brute</dt><dd id="size">—</dd></div><div class="field"><dt>Entrées / sorties</dt><dd id="counts">—</dd></div><div class="field wide"><dt>Identifiant de transaction (TXID)</dt><dd id="txid">—</dd></div><div class="field wide" id="addressField" hidden><dt>Adresse destinataire sélectionnée</dt><dd id="address">—</dd></div><div class="field wide"><dt>Empreinte du bloc</dt><dd id="blockhash">—</dd></div></dl><div class="proof" id="verify"></div></section>
-<section class="section"><div class="section-heading"><h2>Sorties de la transaction</h2><span class="kicker">SATS</span></div><div id="outputs" class="tx-outputs"></div></section>
-<section class="section"><div class="section-heading"><h2>Inscription originale</h2><span class="kicker">SCRIPT BITCOIN</span></div><div id="messages"></div></section>
-<section class="section"><div class="section-heading"><h2>Les octets de la transaction</h2><span class="kicker">HEX / ASCII</span></div><div class="legend"><i class="swatch"></i> Octets du message OP_RETURN mis en évidence. Toute la transaction brute est reproduite ci-dessous.</div><div id="raw" class="hex-panel"></div><button id="copyHex" class="secondary no-print" style="margin-top:8px">Copier l'hexadécimal brut</button></section>
-<div class="footer"><div><strong>Source et vérification.</strong> <span id="source"></span><br>Ce relevé indique le montant du versement. Une sortie peut avoir été dépensée depuis.</div><a id="explorer" target="_blank" rel="noopener noreferrer">Vérifier sur l'explorateur ↗</a></div>
-</div></article>
+<div id="notice" role="status" hidden></div>
+<div id="chooser" hidden><label for="choice">Versement reçu</label><select id="choice"></select><button id="more" hidden>Plus anciens</button></div>
+<div id="empty">Lecture de la transaction Bitcoin…</div>
+<article id="certificate" hidden>
+  <div class="bar">
+    <div><h1>Transaction brute</h1><p id="subtitle" class="status"></p></div>
+    <div class="tools"><button id="mode" aria-pressed="false" title="Afficher et imprimer uniquement les octets">Hex seul</button>
+      <button id="copyHex" title="Copier tous les octets sans espaces">Copier</button></div>
+  </div>
+  <div id="filter" hidden><label for="destination">Sortie à repérer</label><select id="destination"></select></div>
+  <div class="legend" role="group" aria-label="Isoler les octets par catégorie">
+    <button class="message" data-field="message" aria-pressed="false"><small>Message</small><span id="message" dir="auto"></span></button>
+    <button class="value" data-field="value" aria-pressed="false"><small id="valueLabel">Montant</small><span id="amount"></span></button>
+    <button class="target" data-field="target" aria-pressed="false"><small id="addressLabel">Destinataire</small><span id="address"></span></button>
+  </div>
+  <div id="info" role="status" hidden></div>
+  <div class="dump"><div id="raw" aria-label="Octets de la transaction Bitcoin"></div>
+  <button id="allBytes" hidden></button></div>
+  <div class="bottom">
+    <div class="id">
+      <a id="explorer" target="_blank" rel="noopener noreferrer" title="Vérifier sur l’explorateur"><span id="txid"></span> ↗</a>
+      <span id="source"></span>
+    </div>
+    <div id="qrBox" class="qr" hidden><canvas id="qrCode" width="650" height="650" aria-label="QR code de la transaction"></canvas>
+      <a id="qrDownload" download>Télécharger le QR code</a></div>
+    <button id="share">Copier le lien</button>
+  </div>
+  <details id="details"><summary>Détails de la transaction</summary>
+    <dl id="metadata"></dl>
+  </details>
+</article>
 </main>
 <script>
 'use strict';
@@ -149,7 +309,7 @@ const EXAMPLE='144a014b96a7c359320ffbf01879c621d28a5a5a49eea040b9e4f2d6b3ba5916'
 const APIS=[{base:'https://mempool.space/api',web:'https://mempool.space',name:'mempool.space'},{base:'https://blockstream.info/api',web:'https://blockstream.info',name:'Blockstream Esplora'}];
 const $=id=>document.getElementById(id), num=n=>new Intl.NumberFormat('fr-FR').format(n), sat=n=>num(n)+' sats', hx=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''), hexBytes=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
 const txPattern=/^[0-9a-f]{64}$/i, addressPattern=/^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[ac-hj-np-z02-9]{11,87})$/i;
-let requestNo=0, current=null, history=[], historyAddress='', historyProvider=null, cursor=null;
+let requestNo=0, current=null, addressHistory=[], historyAddress='', historyProvider=null, cursor=null;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 function set(id,txt){$(id).textContent=txt}
 function notice(text){$('notice').hidden=!text;set('notice',text||'')}
@@ -159,7 +319,7 @@ function parseRaw(hex){
  if(!hex.length||hex.length%2||!/^[0-9a-f]+$/i.test(hex))throw Error('Hexadécimal invalide');
  const b=hexBytes(hex);let p=0;const take=n=>{if(!Number.isSafeInteger(n)||n<0||p+n>b.length)throw Error('Transaction brute tronquée');const s=p;p+=n;return b.subarray(s,p)},uint=n=>{const a=take(n);let v=0n;for(let i=n-1;i>=0;i--)v=v*256n+BigInt(a[i]);if(v>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Entier trop grand');return Number(v)},compact=()=>{const v=uint(1);return v===253?uint(2):v===254?uint(4):v===255?uint(8):v};
  const version=take(4),seg=b[p]===0&&b[p+1]!==0;if(seg)take(2);const coreStart=p,ni=compact();if(ni>b.length)throw Error('Nombre d’entrées invalide');for(let i=0;i<ni;i++){take(36);take(compact());take(4)}
- const no=compact(),out=[];if(no>b.length)throw Error('Nombre de sorties invalide');for(let i=0;i<no;i++){const value=uint(8),len=compact(),start=p,script=take(len);let data=null;try{data=pushes(script)}catch{data={chunks:[],unsupported:true}}out.push({value,script,start,data})}
+ const no=compact(),out=[];if(no>b.length)throw Error('Nombre de sorties invalide');for(let i=0;i<no;i++){const valueStart=p,value=uint(8),len=compact(),start=p,script=take(len);let data=null;try{data=pushes(script)}catch{data={chunks:[],unsupported:true}}out.push({valueStart,value,script,start,data})}
  const coreEnd=p;if(seg){for(let i=0;i<ni;i++){const n=compact();if(n>b.length)throw Error('Witness invalide');for(let j=0;j<n;j++)take(compact())}}const lock=take(4);if(p!==b.length)throw Error('Octets supplémentaires inattendus');const core=new Uint8Array(8+coreEnd-coreStart);core.set(version);core.set(b.subarray(coreStart,coreEnd),4);core.set(lock,core.length-4);return {b,out,core,ni,no}
 }
 async function computeTxid(core){if(!globalThis.crypto?.subtle)return null;const a=await crypto.subtle.digest('SHA-256',core),b=await crypto.subtle.digest('SHA-256',a);return hx(new Uint8Array(b).reverse())}
@@ -172,32 +332,305 @@ async function transaction(id,address='',token=requestNo){
 function sameAddress(a,b){if(!a||!b)return false;return a.startsWith('bc1')&&b.toLowerCase().startsWith('bc1')?a.toLowerCase()===b.toLowerCase():a===b}
 function normalizeAddress(s){return s.toLowerCase().startsWith('bc1')?s.toLowerCase():s}
 function hasData(t){return t.vout.some(v=>v.scriptpubkey_type==='op_return'||/^(?:00)?6a/i.test(v.scriptpubkey))}
-function updateChoices(){const options=history.filter(t=>t.vout.some(v=>sameAddress(v.scriptpubkey_address,historyAddress)));const s=$('choice'),prev=s.value;s.replaceChildren();for(const t of options){const sum=t.vout.filter(v=>sameAddress(v.scriptpubkey_address,historyAddress)).reduce((a,v)=>a+v.value,0);s.append(new Option((hasData(t)?'OP_RETURN · ':'')+sat(sum)+' · '+t.txid.slice(0,16)+'…',t.txid))}if(options.some(t=>t.txid===prev))s.value=prev;else if(options.length)s.value=(options.find(hasData)||options[0]).txid;$('chooser').hidden=!options.length&&!cursor;$('more').hidden=!cursor;return options}
-async function loadAddress(address,token){const result=await fallback(async p=>({p,txs:await get(p,'/address/'+encodeURIComponent(address)+'/txs')}));if(token!==requestNo)return;history=result.txs;historyAddress=address;historyProvider=result.p;const confirmed=history.filter(t=>t.status.confirmed);cursor=confirmed.length>=25?confirmed.at(-1).txid:null;const options=updateChoices();if(!options.length){notice('Aucun versement trouvé dans les transactions chargées. Tu peux charger les transactions antérieures si disponibles.');return}await transaction($('choice').value,address,token)}
-async function moreHistory(){if(!cursor)return;const token=requestNo;$('more').disabled=true;try{const page=await get(historyProvider,'/address/'+encodeURIComponent(historyAddress)+'/txs/chain/'+cursor);if(token!==requestNo)return;const existing=new Set(history.map(t=>t.txid));history.push(...page.filter(t=>!existing.has(t.txid)));cursor=page.length===25?page.at(-1).txid:null;const options=updateChoices();if(options.length&&!current)await transaction($('choice').value,historyAddress,token);notice('')}catch(e){notice(e.message)}finally{$('more').disabled=false}}
-function render(r,address){const {p,tx,parsed,computed,tip,raw}=r;const {status,vout}=tx;current={txid:tx.txid,address,raw};const matching=vout.filter(v=>sameAddress(v.scriptpubkey_address,address)),summary=address?matching.reduce((a,v)=>a+v.value,0):vout.filter((_,i)=>!parsed.out[i].data).reduce((a,v)=>a+v.value,0);const data=parsed.out.map((o,i)=>({...o,i})).filter(o=>o.data),all=data.flatMap(o=>o.data.chunks.map(c=>({...c,offset:o.start+c.start,index:o.i,text:utf8(c.bytes)}))),decoded=data.map(o=>{if(o.data.unsupported)return null;const bytes=Uint8Array.from(o.data.chunks.flatMap(c=>Array.from(c.bytes)));return utf8(bytes)}).filter(t=>t!==null&&t.trim()!=='');
- set('amountLabel',address?'Montant reçu à cette adresse':'Total des sorties hors OP_RETURN');set('amount',num(summary));set('btc',(summary/1e8).toFixed(8));set('message',decoded.length?decoded.join('\n\n'):data.length?'Données non textuelles':'Aucun OP_RETURN');set('messageSub',data.length?data.length+' sortie(s) · '+all.reduce((a,c)=>a+c.bytes.length,0)+' octets de données':'Cette transaction ne contient pas de message OP_RETURN.');
- set('subtitle',tx.txid===EXAMPLE?'Exemple public réel · sans lien avec ton cadeau':address?'Versement à l’adresse sélectionnée':'Transaction publique · sélectionne une adresse pour isoler son montant.');
- set('folioBlock',status.confirmed?'BLOC #'+num(status.block_height)+' · MAINNET':'MAINNET · NON CONFIRMÉE');
- set('height',status.confirmed?num(status.block_height):'En attente');set('status',status.confirmed?'Confirmée':'En attente');$('status').classList.toggle('confirmed',status.confirmed);set('date',status.confirmed&&status.block_time?new Date(status.block_time*1000).toISOString().replace('T',' ').replace('.000Z',' UTC'):'—');set('confirmations',status.confirmed?(tip===null?'Confirmée':num(tip-status.block_height+1)):'0');set('fee',sat(tx.fee));set('size',num(parsed.b.length)+' octets');set('counts',parsed.ni+' / '+parsed.no);set('txid',tx.txid);set('blockhash',status.block_hash||'—');$('addressField').hidden=!address;set('address',address||'');set('verify',computed?'✓ TXID recalculé localement à partir des octets bruts : identique. Le statut du bloc provient de l’API publique.':'TXID fourni par l’explorateur ; recalcul local indisponible dans ce navigateur.');
- const outs=$('outputs');outs.replaceChildren();vout.forEach((v,i)=>{const data=parsed.out[i].data,selected=sameAddress(v.scriptpubkey_address,address);const row=el('div','output'+(selected?' selected':''));row.append(el('div','label','#'+String(i).padStart(2,'0')),el('div','addr',data?'OP_RETURN':(v.scriptpubkey_address||v.scriptpubkey_type||'Script sans adresse')+(selected?' · sélectionnée':'')),el('div','value',sat(v.value)));if(!data&&v.scriptpubkey_address&&addressPattern.test(v.scriptpubkey_address)&&!historyAddress){
-      const pick=el('button','addr pick',v.scriptpubkey_address+(selected?' · sélectionnée':''));
-      pick.type='button';
-      pick.title=selected?'Revenir au total des sorties':'Afficher uniquement le montant reçu à cette adresse';
-      pick.setAttribute('aria-pressed',String(selected));
-      pick.onclick=()=>{render(r,selected?'':v.scriptpubkey_address);$('amount').scrollIntoView({block:'center'})};
-      row.children[1].replaceWith(pick);
-    }
-    outs.append(row)});
- const messages=$('messages');messages.replaceChildren();if(!data.length)messages.append(el('p','muted','Aucun script OP_RETURN trouvé.'));for(const o of data){const box=el('div','data-block');box.append(el('div','kicker','Sortie #'+o.i+' · script complet'),el('div','payload',hx(o.script)));const payloads=o.data.chunks.map(c=>hx(c.bytes)).join(' ');if(payloads)box.append(el('div','unit','Données seules : '+payloads));if(o.data.unsupported)box.append(el('div','unit','Script non standard ou non intégralement décodable.'));messages.append(box)}
- const highlights=new Set();for(const c of all)for(let i=c.offset;i<c.offset+c.bytes.length;i++)highlights.add(i);const hex=$('raw');hex.replaceChildren();const fragment=document.createDocumentFragment();for(let i=0;i<parsed.b.length;i+=16){const row=el('div','hex-line'),bytes=el('span'),ascii=el('span','ascii');row.append(el('span','offset',i.toString(16).padStart(5,'0')));for(let j=0;j<16;j++){if(j)bytes.append(document.createTextNode(' '));const k=i+j;if(k>=parsed.b.length){bytes.append(document.createTextNode('  '));continue}const b=parsed.b[k],h=b.toString(16).padStart(2,'0'),a=b>=32&&b<=126?String.fromCharCode(b):'·';bytes.append(highlights.has(k)?el('mark','',h):document.createTextNode(h));ascii.append(highlights.has(k)?el('mark','',a):document.createTextNode(a))}row.append(bytes,ascii);fragment.append(row)}hex.append(fragment);
- set('source','Données publiques : '+p.name+' · lecture le '+new Date().toLocaleString('fr-FR')+'.');$('explorer').href=p.web+'/tx/'+tx.txid;$('empty').hidden=true;$('certificate').hidden=false;$('actions').hidden=false;showCode();
+function updateChoices(){const options=addressHistory.filter(t=>t.vout.some(v=>sameAddress(v.scriptpubkey_address,historyAddress)));const s=$('choice'),prev=s.value;s.replaceChildren();for(const t of options){const sum=t.vout.filter(v=>sameAddress(v.scriptpubkey_address,historyAddress)).reduce((a,v)=>a+v.value,0);s.append(new Option((hasData(t)?'OP_RETURN · ':'')+sat(sum)+' · '+t.txid.slice(0,16)+'…',t.txid))}if(options.some(t=>t.txid===prev))s.value=prev;else if(options.length)s.value=(options.find(hasData)||options[0]).txid;$('chooser').hidden=!options.length&&!cursor;$('more').hidden=!cursor;return options}
+async function loadAddress(address,token){const result=await fallback(async p=>({p,txs:await get(p,'/address/'+encodeURIComponent(address)+'/txs')}));if(token!==requestNo)return;addressHistory=result.txs;historyAddress=address;historyProvider=result.p;const confirmed=addressHistory.filter(t=>t.status.confirmed);cursor=confirmed.length>=25?confirmed.at(-1).txid:null;const options=updateChoices();if(!options.length){notice('Aucun versement trouvé dans les transactions chargées. Tu peux charger les transactions antérieures si disponibles.');return}await transaction($('choice').value,address,token)}
+async function moreHistory(){if(!cursor)return;const token=requestNo;$('more').disabled=true;try{const page=await get(historyProvider,'/address/'+encodeURIComponent(historyAddress)+'/txs/chain/'+cursor);if(token!==requestNo)return;const existing=new Set(addressHistory.map(t=>t.txid));addressHistory.push(...page.filter(t=>!existing.has(t.txid)));cursor=page.length===25?page.at(-1).txid:null;const options=updateChoices();if(options.length&&!current)await transaction($('choice').value,historyAddress,token);notice('')}catch(e){notice(e.message)}finally{$('more').disabled=false}}
+// The positions come from the serialized outputs, never a substring search.
+function recipientPart(o){
+  const s=o.script, n=s.length;
+  let skip,length,type;
+  if(n===25 && s[0]===0x76 && s[1]===0xa9 && s[2]===20 && s[23]===0x88 && s[24]===0xac){
+    [skip,length,type]=[3,20,'P2PKH · empreinte de clé publique'];
+  }else if(n===23 && s[0]===0xa9 && s[1]===20 && s[22]===0x87){
+    [skip,length,type]=[2,20,'P2SH · empreinte de script'];
+  }else if(n===22 && s[0]===0 && s[1]===20){
+    [skip,length,type]=[2,20,'P2WPKH · empreinte de clé publique'];
+  }else if(n===34 && s[0]===0 && s[1]===32){
+    [skip,length,type]=[2,32,'P2WSH · empreinte de script'];
+  }else if(n===34 && s[0]===0x51 && s[1]===32){
+    [skip,length,type]=[2,32,'Taproot · clé de sortie'];
+  }else if((n===35||n===67)&&s[0]===n-2&&s[n-1]===0xac){
+    [skip,length,type]=[1,n-2,'P2PK · clé publique'];
+  }else if(n>=4 && n<=42 && s[0]>=0x51 && s[0]<=0x60 && s[1]===n-2){
+    [skip,length,type]=[2,n-2,'Programme témoin v'+(s[0]-0x50)];
+  }else return null;
+  return {start:o.start+skip,end:o.start+skip+length,type};
 }
-function reset(){current=null;$('qrBox').hidden=true;$('empty').hidden=false;$('certificate').hidden=true;$('actions').hidden=true;set('folioBlock','MAINNET · DOCUMENT DE LECTURE')}
-async function run(input,forcedAddress=''){const token=++requestNo;reset();notice('Lecture des données Bitcoin…');$('submit').disabled=true;$('chooser').hidden=true;history=[];historyAddress='';cursor=null;try{const q=input.trim();if(txPattern.test(q)){if(forcedAddress&&!addressPattern.test(forcedAddress))throw Error('Adresse de référence invalide.');await transaction(q,normalizeAddress(forcedAddress),token)}else if(addressPattern.test(q)){await loadAddress(normalizeAddress(q),token)}else throw Error('Saisis un TXID de 64 caractères ou une adresse Bitcoin mainnet valide.')}catch(e){if(token===requestNo)notice(e.message)}finally{if(token===requestNo)$('submit').disabled=false}}
-async function copy(text){try{await navigator.clipboard.writeText(text);notice('Copié dans le presse-papiers.')}catch{const t=el('textarea');t.value=text;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();notice(ok?'Copié dans le presse-papiers.':'Copie indisponible ; sélectionne le texte manuellement.')}}
-$('searchForm').addEventListener('submit',e=>{e.preventDefault();run($('query').value)});$('example').onclick=()=>{$('query').value=EXAMPLE;run(EXAMPLE)};$('more').onclick=moreHistory;$('choice').onchange=async()=>{const token=++requestNo;$('submit').disabled=false;reset();notice('Lecture de la transaction…');try{await transaction($('choice').value,historyAddress,token)}catch(e){if(token===requestNo)notice(e.message)}};$('print').onclick=()=>window.print();$('share').onclick=()=>{if(!current)return;if(location.protocol==='file:'){notice('Publie cette page sur GitHub Pages avant de partager un lien.');return}copy(sharedURL())};$('copyHex').onclick=()=>current&&copy(current.raw);
-function loadFromURL(){const params=new URLSearchParams(location.hash.slice(1)||location.search),initial=params.get('tx')||params.get('address');if(initial){$('query').value=initial;run(initial,params.get('tx')?params.get('address')||'':'')}
+function annotations(parsed,vout,address){
+  const ranges=[],payments=[],messages=[];
+  for(const [i,o] of parsed.out.entries()){
+    if(o.data){
+      const parts=o.data.chunks.filter(c=>c.bytes.length>0);
+      if(!parts.length)continue;
+      const bytes=Uint8Array.from(parts.flatMap(c=>Array.from(c.bytes)));
+      const text=o.data.unsupported?null:utf8(bytes);
+      messages.push({i,bytes,text});
+      for(const part of parts){
+        const start=o.start+part.start;
+        ranges.push({field:'message',i,start,end:start+part.bytes.length});
+      }
+      continue;
+    }
+    const addr=vout[i].scriptpubkey_address||'';
+    if(address&&!sameAddress(addr,address))continue;
+    const target=recipientPart(o);
+    payments.push({i,addr,target,value:o.value});
+    ranges.push({field:'value',i,start:o.valueStart,end:o.valueStart+8});
+    if(target)ranges.push({field:'target',i,...target});
+  }
+  return {ranges,payments,messages};
+}
+const offsetText=n=>n.toString(16).padStart(5,'0');
+const spaced=bytes=>hx(bytes).match(/../g)?.join(' ')||'';
+const btc=n=>(n/1e8).toFixed(8).replace('.',',')+' BTC';
+const brief=a=>a.length>20?a.slice(0,9)+'…'+a.slice(-7):a;
+const readable=m=>m.text?.trim()?m.text:'Données binaires ('+m.bytes.length+' octets)';
+const annotationText={message:'Données OP_RETURN',value:'Montant en satoshis',target:'Identifiant de destination'};
+let active=null,view=null,compact=false,expanded=false;
+const initialLimit=16384;
+function explain(field){
+  const {parsed,ann}=view;
+  const output=$('info');
+  output.replaceChildren();
+  output.hidden=!field;
+  active=field;
+  for(const btn of document.querySelectorAll('.legend button'))
+    btn.setAttribute('aria-pressed',String(field===btn.dataset.field));
+  if(!field){delete $('raw').dataset.focus;return}
+  $('raw').dataset.focus=field;
+  const byIndex=new Map(ann.payments.map(pay=>[pay.i,pay]));
+  const decoded=new Map(ann.messages.map(m=>[m.i,readable(m)]));
+  for(const r of ann.ranges){
+    if(r.field!==field)continue;
+    const bytes=parsed.b.subarray(r.start,r.end);
+    const pos='Sortie #'+r.i+' · '+offsetText(r.start)+'–'+offsetText(r.end-1);
+    const line=el('div');
+    line.append(el('div','',pos+'  /  '+spaced(bytes)));
+    const pay=byIndex.get(r.i);
+    if(field==='value'){
+      const amount=pay.value;
+      line.append(el('div','', 'Ordre inversé → 0x'+hx(bytes.slice().reverse())+' = '+sat(amount)+' · '+btc(amount)));
+    }else if(field==='target'){
+      line.append(el('div','',r.type+(pay.addr?' → '+pay.addr:'')));
+    }else if(decoded.has(r.i)){
+      line.append(el('div','',decoded.get(r.i)));
+      decoded.delete(r.i);
+    }
+    output.append(line);
+  }
+}
+function selectField(field){
+  if(compact)return;
+  explain(active===field?null:field);
+}
+function makeRow(offset,hex,ascii){
+  const row=el('div','line');
+  row.append(el('span','offset',offset),hex,ascii);
+  return row;
+}
+function drawBytes(forPrint=false){
+  if(!view)return;
+  const {parsed,ann}=view;
+  const all=parsed.b.length;
+  const limit=expanded||forPrint||compact?all:Math.min(all,initialLimit);
+  const width=forPrint||!window.matchMedia('(max-width:640px)').matches?16:8;
+  const hex=$('raw'),frag=document.createDocumentFragment();
+  if(!compact){
+    const labels=Array.from({length:width},(_,i)=>i.toString(16).padStart(2,'0')).join(' ');
+    const ruler=makeRow('POS.',el('span','',labels),el('span','ascii','ASCII'));
+    ruler.classList.add('ruler');
+    ruler.setAttribute('aria-hidden','true');
+    frag.append(ruler);
+  }
+  let cursor=0;
+  function paint(node,label,range){
+    if(!range){node.append(document.createTextNode(label));return}
+    const mark=el('mark',range.field,label);
+    mark.dataset.field=range.field;
+    mark.title=annotationText[range.field]+' · sortie #'+range.i;
+    node.append(mark);
+  }
+  const stride=compact?1024:width;
+  for(let base=0;base<limit;base+=stride){
+    const end=Math.min(limit,base+stride);
+    const hexes=compact?null:el('span','hex'),ascii=compact?null:el('span','ascii');
+    for(let i=base;i<end;){
+      while(ann.ranges[cursor]&&ann.ranges[cursor].end<=i)cursor++;
+      const next=ann.ranges[cursor];
+      const range=next&&next.start<=i?next:null;
+      const edge=Math.min(end,range?range.end:next?next.start:end);
+      const slice=parsed.b.subarray(i,edge);
+      if(!compact&&i!==base)hexes.append(document.createTextNode(' '));
+      paint(compact?frag:hexes,compact?hx(slice):spaced(slice),range);
+      if(!compact)paint(ascii,Array.from(slice,b=>b>=32&&b<=126?String.fromCharCode(b):'·').join(''),range);
+      i=edge;
+    }
+    if(!compact)frag.append(makeRow(offsetText(base),hexes,ascii));
+  }
+  hex.replaceChildren(frag);
+  $('allBytes').hidden=limit===all;
+  if(limit<all)set('allBytes','Afficher les '+num(all-limit)+' octets suivants');
+}
+function render(result,address){
+  const {p,tx,parsed,computed,tip,raw}=result;
+  const {status,vout}=tx;
+  const ann=annotations(parsed,vout,address);
+  current={txid:tx.txid,address,raw};
+  view={...result,ann};
+  const payments=ann.payments,targets=payments.filter(o=>o.target);
+  const text=ann.messages.map(readable).join(' · ');
+  const total=payments.reduce((sum,o)=>sum+o.value,0);
+  const count=payments.length;
+  const summary=address?'Montant reçu':count>1?'Total des '+count+' sorties':'Montant';
+  set('valueLabel',summary);
+  set('amount',count?sat(total):'Aucun versement');
+  set('message',text||'Aucune donnée');
+  const first=targets[0];
+  set('addressLabel',address||count===1?'Destinataire':'Destinations');
+  set('address',!first?'Non identifiée':address?brief(address):targets.length>1?num(targets.length)+' sorties':brief(first.addr||hx(parsed.b.subarray(first.target.start,first.target.end))));
+  for(const btn of document.querySelectorAll('.legend button')){
+    btn.disabled=!ann.ranges.some(r=>r.field===btn.dataset.field);
+    btn.title=btn.disabled?'Champ absent':'Isoler ces octets et afficher leur décodage';
+  }
+  const filter=$('destination');
+  filter.replaceChildren(new Option('Toutes les sorties, monnaie rendue comprise',''));
+  const addresses=new Map();
+  vout.forEach((v,i)=>{
+    const dest=v.scriptpubkey_address;
+    if(!parsed.out[i].data&&dest&&addressPattern.test(dest)){
+      if(!addresses.has(dest))addresses.set(dest,{ids:[],value:0});
+      const group=addresses.get(dest);
+      group.ids.push('#'+i);group.value+=v.value;
+    }
+  });
+  for(const [addr,g] of addresses)filter.append(new Option(g.ids.join(', ')+' · '+sat(g.value)+' · '+addr,addr));
+  filter.value=address;
+  $('filter').hidden=!!historyAddress||addresses.size===0||parsed.out.filter(o=>!o.data).length<2;
+  const block=status.confirmed?'Bloc '+num(status.block_height):'Non confirmée';
+  set('subtitle',(tx.txid===EXAMPLE?'Exemple · ':'')+block+' · '+num(parsed.b.length)+' octets');
+  set('txid',tx.txid);
+  $('explorer').href=p.web+'/tx/'+tx.txid;
+  set('source',(computed?'TXID vérifié localement':'TXID fourni par l’explorateur')+' · '+p.name);
+  const meta=$('metadata');
+  meta.replaceChildren();
+  function pair(label,value){meta.append(el('dt','',label),el('dd','',value))}
+  if(status.confirmed){
+    pair('Bloc',num(status.block_height));
+    pair('Empreinte du bloc',status.block_hash);
+    if(status.block_time)pair('Horodatage',new Date(status.block_time*1000).toISOString().replace('T',' ').replace('.000Z',' UTC'));
+    pair('Confirmations',tip===null?'Confirmée':num(tip-status.block_height+1));
+  }else pair('Statut','En attente de confirmation');
+  pair('Frais',sat(tx.fee));pair('Entrées',parsed.ni);
+  if(address)pair('Adresse choisie',address);
+  for(const [i,o] of parsed.out.entries())pair('Sortie #'+i,sat(o.value)+' · '+(o.data?'OP_RETURN':vout[i].scriptpubkey_address||'Script sans adresse'));
+  pair('Source','Bloc et confirmations selon '+p.name+'. Les montants indiquent les versements historiques.');
+  $('empty').hidden=true;$('certificate').hidden=false;$('print').disabled=false;
+  explain(null);drawBytes();showCode();
+}
+function showSearch(show){
+  $('lookup').hidden=!show;
+  $('searchToggle').setAttribute('aria-expanded',String(show));
+  set('searchToggle',show?'Fermer':'Rechercher');
+}
+function reset(){
+  view=null;current=null;expanded=false;
+  $('qrBox').hidden=true;$('certificate').hidden=true;$('empty').hidden=false;
+  $('print').disabled=true;$('details').open=false;
+}
+function failed(error){
+  $('empty').hidden=true;notice(error.message);showSearch(true);
+}
+async function run(input,forcedAddress=''){
+  const token=++requestNo;
+  reset();notice('');
+  $('submit').disabled=true;$('chooser').hidden=true;
+  addressHistory=[];historyAddress='';cursor=null;
+  try{
+    const q=input.trim();
+    if(txPattern.test(q)){
+      if(forcedAddress&&!addressPattern.test(forcedAddress))throw Error('Adresse de référence invalide.');
+      await transaction(q,normalizeAddress(forcedAddress),token);
+    }else if(addressPattern.test(q)){
+      await loadAddress(normalizeAddress(q),token);
+    }else throw Error('Saisis un TXID de 64 caractères ou une adresse Bitcoin mainnet valide.');
+    if(token===requestNo){
+      if(current)showSearch(false);
+      else{$('empty').hidden=true;showSearch(true)}
+    }
+  }catch(error){if(token===requestNo)failed(error)}
+  finally{if(token===requestNo)$('submit').disabled=false}
+}
+let feedback;
+async function copy(text){
+  try{await navigator.clipboard.writeText(text)}
+  catch{
+    const t=el('textarea');t.value=text;document.body.append(t);t.select();
+    const ok=document.execCommand('copy');t.remove();
+    if(!ok){notice('Copie indisponible. Sélectionne le texte manuellement.');return}
+  }
+  clearTimeout(feedback);notice('Copié dans le presse-papiers.');
+  feedback=setTimeout(()=>{if($('notice').textContent==='Copié dans le presse-papiers.')notice('')},2100);
+}
+$('searchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const q=$('query').value.trim();
+  if(!txPattern.test(q)&&!addressPattern.test(q)){notice('Adresse Bitcoin ou TXID invalide.');return}
+  loadQuery(q);
+});
+function loadQuery(query){
+  const key=txPattern.test(query)?'tx':'address';
+  const fragment='#'+key+'='+query;
+  if(location.hash===fragment)loadFromURL();else location.hash=fragment;
+}
+$('searchToggle').onclick=()=>{
+  showSearch($('lookup').hidden);
+  if(!$('lookup').hidden){$('query').focus();$('query').select()}
+};
+$('example').onclick=()=>loadQuery(EXAMPLE);
+$('more').onclick=moreHistory;
+$('choice').onchange=async()=>{
+  const token=++requestNo;
+  $('submit').disabled=false;reset();notice('');
+  try{await transaction($('choice').value,historyAddress,token)}
+  catch(e){if(token===requestNo)failed(e)}
+};
+$('destination').onchange=()=>{
+  if(!view)return;
+  render(view,$('destination').value);
+};
+for(const btn of document.querySelectorAll('.legend button'))btn.onclick=()=>selectField(btn.dataset.field);
+$('raw').onclick=e=>{
+  const mark=e.target.closest('mark');
+  if(mark&&!compact){
+    selectField(mark.dataset.field);
+    if(active&&$('info').getBoundingClientRect().top<0)$('info').scrollIntoView({block:'start'});
+  }
+};
+$('mode').onclick=()=>{
+  compact=!compact;
+  $('certificate').classList.toggle('hexOnly',compact);
+  $('mode').setAttribute('aria-pressed',String(compact));
+  $('mode').title=compact?'Revenir aux octets avec légende':'Afficher et imprimer uniquement les octets';
+  set('mode',compact?'Légende':'Hex seul');
+  explain(null);drawBytes();
+};
+$('print').onclick=()=>window.print();
+$('allBytes').onclick=()=>{expanded=true;drawBytes()};
+window.addEventListener('beforeprint',()=>drawBytes(true));
+window.addEventListener('afterprint',()=>drawBytes());
+window.matchMedia('(max-width:640px)').addEventListener('change',()=>{if(!window.matchMedia('print').matches)drawBytes()});
+$('share').onclick=()=>{
+  const url=sharedURL();
+  if(!url){notice('Ouvre la version hébergée pour obtenir un lien de partage.');return}
+  copy(url);
+};
+$('copyHex').onclick=()=>current&&copy(current.raw);
+function loadFromURL(){
+  const params=new URLSearchParams(location.hash.slice(1)||location.search);
+  const tx=params.get('tx'),address=params.get('address')||'';
+  const q=tx||address||EXAMPLE;
+  $('query').value=q;
+  run(q,tx?address:'');
 }
 window.addEventListener('hashchange',loadFromURL);
 loadFromURL();

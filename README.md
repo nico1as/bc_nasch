@@ -1,13 +1,20 @@
-# bc_nasch — Une inscription Bitcoin
+# bc_nasch — Transaction brute Bitcoin
 
-Page HTML autonome, en français, pour explorer un versement Bitcoin et imprimer un certificat avec le message OP_RETURN et la sérialisation brute de la transaction.
+[Ouvrir la transaction de Noël](https://nico1as.github.io/bc_nasch/)
 
-## Déploiement GitHub Pages
+La page affiche les octets d’une transaction Bitcoin avec les positions à gauche et la transcription ASCII à droite. Elle récupère un exemple public au démarrage. **Rechercher** permet de saisir un autre TXID ou une adresse publique.
 
-1. Créer le dépôt GitHub `bc_nasch`.
-2. Ajouter `index.html` à la racine de la branche `main`.
-3. Dans **Settings → Pages**, sélectionner **Deploy from a branch**, `main`, `/ (root)`, puis **Save**.
-4. Utiliser l'URL GitHub Pages ainsi obtenue. Sur la page, rechercher le TXID ou l'adresse publique du cadeau, sélectionner le dépôt si nécessaire puis cliquer sur **Copier le lien**.
+## Lire les couleurs
+
+Cliquer sur un élément de la légende ou sur un passage coloré pour isoler les octets et afficher les valeurs. Cliquer à nouveau pour rétablir les trois couleurs.
+
+- **Orange** pour les données poussées dans OP_RETURN. Le texte est décodé en UTF-8 quand il est lisible.
+- **Vert** pour les huit octets de chaque montant hors OP_RETURN, en satoshis et en ordre little-endian. Si plusieurs sorties existent, sélectionner la bonne adresse pour exclure la monnaie rendue.
+- **Bleu** pour les données du script identifiant la destination. Selon le type de sortie, il peut s’agir d’une empreinte de clé publique, d’une empreinte de script ou d’une clé de sortie Taproot. La représentation textuelle de l’adresse est fournie par l’explorateur.
+
+**Hex seul** affiche la séquence hexadécimale continue et permet de l’imprimer sans légende ni QR code. **Copier** récupère les octets complets en hexadécimal. Par défaut, la vue annotée des très grandes transactions présente d’abord les 16 384 premiers octets. Un bouton affiche la suite.
+
+## Liens directs
 
 Les liens partagés utilisent un fragment (#) pour que les paramètres ne soient pas inclus dans la requête HTTP adressée à l’hébergeur. La syntaxe avec ? reste acceptée.
 - `#tx=<TXID>` : transaction (total des sorties ordinaires, qui peut inclure la monnaie rendue).
@@ -26,7 +33,7 @@ Le bouton Exemple réel recherche la transaction publique contenant « Merry Chr
 
 Financer un emplacement scellé de la carte par une transaction intégrant un OP_RETURN ; garder le TXID et son adresse publique. La page ne crée ni ne signe de transaction. Ne jamais saisir de clé privée, phrase de récupération, code CVC ou autre secret.
 
-Sur le site hébergé, sélectionner l’adresse de réception dans les sorties pour éviter de compter la monnaie rendue. Le navigateur génère le QR code du lien localement. Le bouton **Télécharger le QR code** enregistre un PNG. Le bouton **Imprimer / PDF** inclut ce code sur le certificat. L'impression contient tous les octets de la transaction (les transactions très volumineuses peuvent occuper plusieurs pages). Le NFC d'origine de la carte n'est pas modifié ; un QR code sur l'enveloppe pointant vers le lien généré peut ouvrir directement cette page.
+Sur le site hébergé, sélectionner l’adresse de réception dans les sorties pour éviter de compter la monnaie rendue. Le navigateur génère le QR code du lien localement. Le bouton **Télécharger le QR code** enregistre un PNG. En vue annotée, **Imprimer / PDF** inclut le QR code. L'impression contient tous les octets de la transaction (les transactions très volumineuses peuvent occuper plusieurs pages). Le NFC d'origine de la carte n'est pas modifié ; un QR code sur l'enveloppe pointant vers le lien généré peut ouvrir directement cette page.
 
 ## Tests locaux
 
