@@ -163,6 +163,85 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
  .hexOnly .dump{border:none}
  .hexOnly #raw{padding:0;font-size:11pt}
 }
+/* Each group starts at a field boundary. Offsets always count real bytes. */
+main{width:min(1260px,100%)}
+.legend #message{display:block;overflow:visible;line-height:1.55}
+#raw{--row-gap:2ch;--left:74ch;--decoded:27ch;font-size:clamp(11px,1.44vw,18px)}
+.band{width:calc(var(--left) + var(--decoded));margin:auto;display:grid;grid-template-columns:var(--left) var(--decoded)}
+.band .line{margin:0;grid-template-columns:5ch 47ch 18ch;column-gap:var(--row-gap)}
+.band .ascii{font-size:1.09em;line-height:1.63;padding-left:.9ch;margin-left:-.9ch}
+.decoded{border-left:1px solid var(--line);padding-left:1.35ch;overflow-wrap:anywhere;white-space:pre-wrap;font-size:1em;line-height:1.78;color:var(--tone);min-width:0}
+.decoded .subvalue{display:block;font:inherit;font-size:.86em;line-height:1.6}
+.band.ruler .decoded{color:inherit}
+.band.ruler .ascii{font-size:inherit;line-height:inherit}
+.decoded .smallScreen,.bandLabel{display:none}
+.decoded .piece{display:block;white-space:pre-wrap;min-height:1.78em}
+.decoded.message,.decoded.value,.decoded.target{font-weight:620}
+.decoded.prefix{color:var(--muted);font-size:.87em;align-self:center}
+.band.annotated{padding:.32em 0;break-inside:avoid}
+.readHelp{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.hexOnly .readHelp,.draft .bottom,.draft details,.draft .legend .target,.draft .legend .value{display:none}
+.draft .legend{grid-template-columns:minmax(0,1fr)}
+.draft .legend button.message{padding:18px 22px}
+.draft .legend #message{font-size:clamp(16px,1.75vw,22px);font-weight:550;white-space:pre-wrap}
+.draft #subtitle{color:var(--message)}
+.draft.hexOnly .bar{display:flex}
+#compose{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:27px 0 12px;border-top:1px solid var(--line);padding-top:23px}
+#compose label,.lookup-title{font-weight:580;font-size:17px}
+.lookup-title{display:block;margin-bottom:8px}
+#draftText{width:100%;height:100px;resize:vertical;border-radius:7px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:13px;font:16px/1.5 var(--mono)}
+#compose .hint{margin:0}
+.composeRow{display:flex;gap:10px;justify-content:space-between;width:100%;align-items:center;flex-wrap:wrap}
+#count{font:13px/1.45 var(--mono);color:var(--muted)}
+#compose button{font-size:14px}
+.home{max-width:920px}
+.home .nav{display:none}
+.home #lookup{padding-top:38px}
+.draft #filter{display:none}
+@media screen and (max-width:800px){
+ #raw{--row-gap:1.7ch;--left:40.4ch;font-size:clamp(11px,3.54vw,16px)}
+ .band .line{grid-template-columns:5ch 23ch 9ch}
+ .band{display:block;width:var(--left)}
+ .band .decoded{font-size:1em;line-height:1.55;padding:.3em .65em;margin:.2em 0;border-left:2px solid var(--tone);background:var(--panel)}
+ .band .decoded:empty,.band.ruler .decoded,.decoded .piece{display:none}
+ .decoded .smallScreen{display:block}
+ .bandLabel{display:block;font:12px/1.6 system-ui;color:var(--muted)}
+ .decoded .subvalue{display:inline;margin-left:10px}
+ .band .decoded.prefix{border-color:var(--line)}
+}
+@media screen and (max-width:640px){
+ .draft .legend button.message{padding:14px}
+ .tools{flex-wrap:wrap}
+ #compose button{padding:9px 12px}
+ .readHelp{font-size:12px}
+}
+@media print{
+ main{width:100%}
+ #raw{--left:74ch;--decoded:28ch;font-size:8.1pt;line-height:1.78}
+ .band{width:102ch;grid-template-columns:74ch 28ch}
+ .band .line{grid-template-columns:5ch 47ch 18ch;column-gap:2ch}
+ .band.ruler{break-after:avoid}
+ .band .decoded{padding-left:1ch}
+ .draft .legend button.message{padding:12pt 14pt}
+ .draft .legend #message{font-size:13pt;line-height:1.6}
+ .draft .bar,.draft.hexOnly .bar{display:block}
+ .draft .bar h1{font-size:17pt}
+ .draft #subtitle{color:#75410d}
+ .readHelp{font-size:8.8pt;margin-top:8pt;break-inside:avoid}
+ .draft #raw{padding:15pt 0}
+ .draft #raw mark.message{background:#ffefd8!important;text-decoration:none}
+ #raw .decoded{color:var(--tone)}
+ #raw .decoded.prefix,#raw .ruler .decoded{color:#546361}
+ .draft .legend .value,.draft .legend .target{display:none!important}
+ .legend #message{font-size:9pt}
+}
+@media screen and (min-width:801px) and (max-width:950px){
+ #raw{font-size:clamp(11px,1.39vw,13.2px)}
+}
+@media print{
+ .draft #readHelp{font-family:Arial,sans-serif}
+ .draft .bar h1{font-family:Arial,sans-serif}
+}
 </style>
 </head>
 <body>
@@ -173,31 +252,38 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
     <button id="print" class="primary" disabled>Imprimer / PDF</button></div>
 </header>
 <section id="lookup" hidden>
+  <label class="lookup-title" for="query">Lire une transaction Bitcoin</label>
   <form id="searchForm" class="search">
     <input id="query" aria-label="Transaction ou adresse publique de la SATSCARD" placeholder="TXID ou adresse Bitcoin publique" autocapitalize="off" autocomplete="off" spellcheck="false" required>
     <button id="submit" class="primary">Afficher</button>
-    <button type="button" id="example">Exemple réel</button>
   </form>
   <p class="hint">Les recherches sont envoyées à mempool.space ou Blockstream. Ne saisis jamais de clé privée.</p>
+  <form id="compose">
+    <label for="draftText">Préparer un message OP_RETURN</label>
+    <textarea id="draftText" placeholder="Ton texte, accents compris" spellcheck="false" maxlength="16000" autocomplete="off" required></textarea>
+    <div class="composeRow"><span id="count"></span><button type="submit" class="primary">Voir le message en hexadécimal</button></div>
+    <p class="hint">Aperçu local sans envoi à Bitcoin. Toute personne ayant le lien du brouillon peut lire le texte.</p>
+  </form>
 </section>
 <div id="notice" role="status" hidden></div>
 <div id="chooser" hidden><label for="choice">Versement reçu</label><select id="choice"></select><button id="more" hidden>Plus anciens</button></div>
-<div id="empty">Lecture de la transaction Bitcoin…</div>
+<div id="empty" hidden>Lecture de la transaction Bitcoin…</div>
 <article id="certificate" hidden>
   <div class="bar">
-    <div><h1>Transaction brute</h1><p id="subtitle" class="status"></p></div>
-    <div class="tools"><button id="mode" aria-pressed="false" title="Afficher et imprimer uniquement les octets">Hex seul</button>
+    <div><h1 id="heading">Transaction brute</h1><p id="subtitle" class="status"></p></div>
+    <div class="tools"><button id="edit" hidden>Modifier</button><button id="mode" aria-pressed="false" title="Afficher et imprimer uniquement les octets">Hex seul</button>
       <button id="copyHex" title="Copier tous les octets sans espaces">Copier</button></div>
   </div>
   <div id="filter" hidden><label for="destination">Sortie à repérer</label><select id="destination"></select></div>
   <div class="legend" role="group" aria-label="Repérer les octets et voir leur décodage">
-    <button class="message" data-field="message" aria-pressed="false"><small>Message</small><span id="message" dir="auto"></span></button>
+    <button class="message" data-field="message" aria-pressed="false"><small id="messageLabel">Message</small><span id="message" dir="auto"></span></button>
     <button class="value" data-field="value" aria-pressed="false"><small id="valueLabel">Montant</small><span id="amount"></span><span id="amountBtc"></span><span id="amountRaw" hidden></span></button>
     <button class="target" data-field="target" aria-pressed="false"><small id="addressLabel">Destinataire</small><span id="address"></span></button>
   </div>
   <div id="info" role="status" hidden></div>
   <div class="dump"><div id="raw" aria-label="Octets de la transaction Bitcoin"></div>
   <button id="allBytes" hidden></button></div>
+  <p id="readHelp" class="readHelp"></p>
   <div class="bottom">
     <div class="id">
       <a id="explorer" target="_blank" rel="noopener noreferrer" title="Vérifier sur l’explorateur"><span id="txid"></span> ↗</a>
@@ -294,7 +380,7 @@ function qrMatrix(value) {
   return matrix;
 }
 function sharedURL(){
-  if(!current||!/^https?:$/.test(location.protocol))return '';
+  if(!current||current.draft||!/^https?:$/.test(location.protocol))return '';
   const url=new URL(location.href);
   url.search='';
   const values=new URLSearchParams({tx:current.txid});
@@ -317,7 +403,6 @@ function showCode(){
   }catch{container.hidden=true}
 }
 
-const EXAMPLE='144a014b96a7c359320ffbf01879c621d28a5a5a49eea040b9e4f2d6b3ba5916';
 const APIS=[{base:'https://mempool.space/api',web:'https://mempool.space',name:'mempool.space'},{base:'https://blockstream.info/api',web:'https://blockstream.info',name:'Blockstream Esplora'}];
 const $=id=>document.getElementById(id), num=n=>new Intl.NumberFormat('fr-FR').format(n), sat=n=>num(n)+' sats', hx=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''), hexBytes=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
 const txPattern=/^[0-9a-f]{64}$/i, addressPattern=/^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[ac-hj-np-z02-9]{11,87})$/i;
@@ -495,7 +580,7 @@ function explain(field){
   for(const r of ann.ranges){
     if(r.field!==field)continue;
     const bytes=parsed.b.subarray(r.start,r.end);
-    const pos='Sortie #'+r.i+' · '+offsetText(r.start)+'–'+offsetText(r.end-1);
+    const pos=(view.draft?'Texte UTF-8':'Sortie #'+r.i)+' · '+offsetText(r.start)+'–'+offsetText(r.end-1);
     const line=el('div');
     line.append(el('div','',pos+'  /  '+spaced(bytes)));
     const pay=byIndex.get(r.i);
@@ -523,6 +608,22 @@ function selectField(field){
   }
   explain(active===field?null:field);
 }
+function asciiText(bytes){
+  return Array.from(bytes,b=>b>=32&&b<=126?String.fromCharCode(b):'·').join('');
+}
+// One glyph per byte on the ASCII side. If the UTF-8 message is valid,
+// start a fresh row before a multi-byte character would straddle two rows.
+function nextRow(bytes,start,end,width,text){
+  let limit=Math.min(start+width,end);
+  if(text&&limit<end){
+    while(limit>start&&(bytes[limit]&0xc0)===0x80)limit--;
+    // Keep words together when there is a nearby space, without dropping it.
+    if(width>=16&&bytes[limit]!==32){
+      for(let j=limit-1;j>=start+width-6;j--)if(bytes[j]===32){limit=j+1;break}
+    }
+  }
+  return limit===start?Math.min(start+width,end):limit;
+}
 function makeRow(offset,hex,ascii){
   const row=el('div','line');
   row.append(el('span','offset',offset),hex,ascii);
@@ -530,51 +631,78 @@ function makeRow(offset,hex,ascii){
 }
 function drawBytes(forPrint=false){
   if(!view)return;
-  const {parsed,ann}=view;
-  const all=parsed.b.length;
+  const {parsed,ann,draft}=view,all=parsed.b.length;
   const limit=expanded||forPrint||compact?all:Math.min(all,initialLimit);
-  const width=forPrint||!window.matchMedia('(max-width:640px)').matches?16:8;
-  const hex=$('raw'),frag=document.createDocumentFragment();
+  const width=forPrint||!window.matchMedia('(max-width:800px)').matches?16:8;
+  const raw=$('raw'),frag=document.createDocumentFragment();
+  const byIndex=new Map(ann.payments.map(pay=>[pay.i,pay]));
+  const messages=new Map(ann.messages.map(m=>[m.i,m]));
   if(!compact){
     const labels=Array.from({length:width},(_,i)=>i.toString(16).padStart(2,'0')).join(' ');
-    const ruler=makeRow('POS.',el('span','',labels),el('span','ascii','ASCII'));
-    ruler.classList.add('ruler');
+    const ruler=el('div','band ruler');
+    ruler.append(makeRow('POS.',el('span','',labels),el('span','ascii','ASCII')),el('span','decoded','DÉCODAGE'));
     ruler.setAttribute('aria-hidden','true');
     frag.append(ruler);
   }
-  let cursor=0;
   function paint(node,label,range){
     if(!range){node.append(document.createTextNode(label));return}
     const mark=el('mark',range.field,label);
     mark.dataset.field=range.field;
-    const out=parsed.out[range.i];
-    mark.title=annotationText[range.field]+' · sortie #'+range.i;
-    if(range.field!=='message')mark.title+=' · '+sat(out.value)+' · '+btc(out.value)+
-      ' · '+(view.tx.vout[range.i].scriptpubkey_address||'Script sans adresse');
+    mark.title=draft?'Texte UTF-8':annotationText[range.field]+' · sortie #'+range.i;
+    const pay=byIndex.get(range.i);
+    if(pay)mark.title+=' · '+sat(pay.value)+' · '+btc(pay.value)+' · '+(pay.addr||'Script sans adresse');
     node.append(mark);
   }
-  const stride=compact?1024:width;
-  for(let base=0;base<limit;base+=stride){
-    const end=Math.min(limit,base+stride);
-    const hexes=compact?null:el('span','hex'),ascii=compact?null:el('span','ascii');
-    for(let i=base;i<end;){
-      while(ann.ranges[cursor]&&ann.ranges[cursor].end<=i)cursor++;
-      const next=ann.ranges[cursor];
-      const range=next&&next.start<=i?next:null;
-      const edge=Math.min(end,range?range.end:next?next.start:end);
+  function group(start,end,range){
+    if(start>=end)return;
+    if(compact){
+      paint(frag,hx(parsed.b.subarray(start,end)),range);
+      return;
+    }
+    const field=range?.field||'',msg=messages.get(range?.i),pay=byIndex.get(range?.i);
+    const single=msg&&msg.bytes.length===end-start&&msg.text!=null;
+    const band=el('div','band'+(field&&end-start<=384?' annotated':''));
+    const rows=el('div','rows'),read=el('div','decoded '+field);
+    if(draft&&!field&&start===0){
+      read.classList.add('prefix');
+      read.textContent='OP_RETURN · '+num(draft.size)+' octets';
+    }
+    if(field)read.append(el('span','bandLabel',field==='message'?'Message UTF-8':field==='value'?'Montant':'Adresse'));
+    if(field==='value'&&pay){
+      read.append(el('span','',sat(pay.value)),el('span','subvalue',btc(pay.value)));
+    }else if(field==='target'&&pay){
+      read.append(el('span','',pay.addr||'Clé sans adresse standard'));
+    }else if(msg){
+      read.append(el('span',single?'smallScreen':'',readable(msg)));
+      if(!single)messages.delete(range.i);
+    }
+    for(let i=start;i<end;){
+      const edge=nextRow(parsed.b,i,end,width,single);
       const slice=parsed.b.subarray(i,edge);
-      if(!compact&&i!==base)hexes.append(document.createTextNode(' '));
-      paint(compact?frag:hexes,compact?hx(slice):spaced(slice),range);
-      if(!compact)paint(ascii,Array.from(slice,b=>b>=32&&b<=126?String.fromCharCode(b):'·').join(''),range);
+      const hexes=el('span','hex'),ascii=el('span','ascii');
+      paint(hexes,spaced(slice),range);
+      paint(ascii,asciiText(slice),range);
+      rows.append(makeRow(offsetText(i),hexes,ascii));
+      if(single)read.append(el('span','piece',new TextDecoder('utf-8',{ignoreBOM:true}).decode(slice)));
       i=edge;
     }
-    if(!compact)frag.append(makeRow(offsetText(base),hexes,ascii));
+    band.append(rows,read);
+    frag.append(band);
   }
-  hex.textContent='';hex.append(frag);
+  let pos=0;
+  for(const r of ann.ranges){
+    if(r.start>=limit)break;
+    group(pos,r.start,null);
+    group(r.start,Math.min(limit,r.end),r);
+    pos=Math.min(limit,r.end);
+  }
+  group(pos,limit,null);
+  raw.textContent='';raw.append(frag);
   $('allBytes').hidden=limit===all;
   if(limit<all)set('allBytes','Afficher les '+num(all-limit)+' octets suivants');
 }
 function render(result,address){
+  previewMode(false);
   const {p,tx,parsed,computed,tip,raw}=result;
   const {status,vout}=tx;
   const ann=annotations(parsed,vout,address);
@@ -618,7 +746,7 @@ function render(result,address){
   filter.value=address;
   $('filter').hidden=!!historyAddress||addresses.size===0||parsed.out.filter(o=>!o.data).length<2;
   const block=status.confirmed?'Bloc '+num(status.block_height):'Non confirmée';
-  set('subtitle',(tx.txid===EXAMPLE?'Exemple · ':'')+block+' · '+num(parsed.b.length)+' octets');
+  set('subtitle',block+' · '+num(parsed.b.length)+' octets');
   set('txid',tx.txid);
   $('explorer').href=p.web+'/tx/'+tx.txid;
   set('source',(computed?'TXID vérifié localement':'TXID fourni par l’explorateur')+' · '+p.name);
@@ -682,6 +810,17 @@ async function copy(text){
   clearTimeout(feedback);notice('Copié dans le presse-papiers.');
   feedback=setTimeout(()=>{if($('notice').textContent==='Copié dans le presse-papiers.')notice('')},2100);
 }
+// A draft is only a data-carrier script. No payment, address, block or
+// network activity is attached to it, even if a real TX was opened before it.
+function draftScript(text){
+  const payload=new TextEncoder().encode(text),n=payload.length;
+  if(!n||n>65535)throw Error('Le message doit contenir entre 1 et 65 535 octets.');
+  const prefix=n<=75?[0x6a,n]:n<=255?[0x6a,0x4c,n]:[0x6a,0x4d,n&255,n>>>8];
+  const b=new Uint8Array(prefix.length+n);
+  b.set(prefix);b.set(payload,prefix.length);
+  const out=[{start:0,script:b,data:pushes(b)}];
+  return {b,out,size:n,header:prefix.length};
+}
 $('searchForm').addEventListener('submit',e=>{
   e.preventDefault();
   const q=$('query').value.trim();
@@ -697,7 +836,6 @@ $('searchToggle').onclick=()=>{
   showSearch($('lookup').hidden);
   if(!$('lookup').hidden){$('query').focus();$('query').select()}
 };
-$('example').onclick=()=>loadQuery(EXAMPLE);
 $('more').onclick=moreHistory;
 $('choice').onchange=async()=>{
   const token=++requestNo;
@@ -731,20 +869,92 @@ $('print').onclick=()=>window.print();
 $('allBytes').onclick=()=>{expanded=true;drawBytes()};
 window.addEventListener('beforeprint',()=>drawBytes(true));
 window.addEventListener('afterprint',()=>drawBytes());
-window.matchMedia('(max-width:640px)').addEventListener('change',()=>{if(!window.matchMedia('print').matches)drawBytes()});
+window.matchMedia('(max-width:800px)').addEventListener('change',()=>{if(!window.matchMedia('print').matches)drawBytes()});
 $('share').onclick=()=>{
   const url=sharedURL();
   if(!url){notice('Ouvre la version hébergée pour obtenir un lien de partage.');return}
   copy(url);
 };
 $('copyHex').onclick=()=>current&&copy(current.raw);
-function loadFromURL(){
-  const params=new URLSearchParams(location.hash.slice(1)||location.search);
-  const tx=params.get('tx'),address=params.get('address')||'';
-  const q=tx||address||EXAMPLE;
-  $('query').value=q;
-  run(q,tx?address:'');
+function previewMode(yes){
+  $('certificate').classList.toggle('draft',yes);
+  set('heading',yes?'Aperçu du message':'Transaction brute');
+  document.title=yes?'bc_nasch · Aperçu du message':'bc_nasch · Transaction brute Bitcoin';
+  set('messageLabel',yes?'Message · UTF-8':'Message');
+  set('copyHex',yes?'Copier le script':'Copier');
+  $('copyHex').title=yes?'Copier le script OP_RETURN en hexadécimal':'Copier tous les octets sans espaces';
+  $('edit').hidden=!yes;
+  $('raw').setAttribute('aria-label',yes?'Script OP_RETURN en préparation':'Octets de la transaction Bitcoin');
+  set('readHelp',yes?
+    'ASCII affiche un caractère par octet. Chaque point médian représente un octet non imprimable. La lecture UTF-8 réunit les octets des lettres accentuées.':
+    'ASCII conserve une position par octet. Les points médians signalent les octets non imprimables. Le décodage lit le texte en UTF-8, le montant en satoshis et l’adresse à partir du script de sortie.');
 }
+function countDraft(){
+  const n=new TextEncoder().encode($('draftText').value).length;
+  set('count',num(n)+' octets UTF-8'+(n>80?' · dépasse la limite de certains portefeuilles (80 octets)':''));
+}
+function preview(text){
+  ++requestNo;
+  reset();notice('');
+  $('submit').disabled=false;
+  $('chooser').hidden=true;$('filter').hidden=true;
+  historyAddress='';addressHistory=[];cursor=null;
+  $('query').value='';
+  $('draftText').value=text;
+  countDraft();
+  try{
+    const parsed=draftScript(text);
+    const ann=annotations(parsed,[],'');
+    if(ann.messages[0]?.text==null)throw Error('Le texte contient un caractère de contrôle non imprimable.');
+    view={parsed,ann,draft:{size:parsed.size}};
+    current={raw:hx(parsed.b),draft:true};
+    previewMode(true);
+    $('message').textContent=text;
+    set('subtitle','Brouillon local · Non inscrit sur Bitcoin · '+num(parsed.size)+' octets UTF-8 · Script de '+num(parsed.b.length)+' octets');
+    set('txid','');set('source','');$('metadata').textContent='';
+    $('explorer').removeAttribute('href');
+    $('qrDownload').removeAttribute('href');
+    $('empty').hidden=true;$('certificate').hidden=false;$('print').disabled=false;
+    const label=document.querySelector('.legend button.message');
+    label.disabled=false;label.title='Voir les octets du message';
+    showSearch(false);explain(null);drawBytes();
+  }catch(e){failed(e)}
+}
+function openDraftForm(){
+  showSearch(true);
+  $('draftText').focus();
+}
+function loadFromURL(){
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  const params=location.hash?fragment:new URLSearchParams(location.search);
+  const tx=params.get('tx'),address=params.get('address')||'';
+  const q=tx||address;
+  document.querySelector('main').classList.remove('home');
+  compact=false;$('certificate').classList.remove('hexOnly');
+  $('mode').setAttribute('aria-pressed','false');set('mode','Hex seul');
+  $('mode').title='Afficher et imprimer uniquement les octets';
+  if(fragment.has('message')){
+    preview(fragment.get('message'));
+  }else if(q){
+    $('query').value=q;
+    run(q,tx?address:'');
+  }else{
+    ++requestNo;reset();notice('');$('submit').disabled=false;
+    $('chooser').hidden=true;$('empty').hidden=true;
+    document.title='bc_nasch · Transaction brute Bitcoin';
+    document.querySelector('main').classList.add('home');
+    showSearch(true);countDraft();
+  }
+}
+$('compose').onsubmit=e=>{
+  e.preventDefault();
+  const text=$('draftText').value;
+  if(!text.trim()){notice('Écris un message à prévisualiser.');return}
+  const hash='#message='+encodeURIComponent(text);
+  if(location.hash===hash)loadFromURL();else location.hash=hash;
+};
+$('draftText').oninput=countDraft;
+$('edit').onclick=openDraftForm;
 window.addEventListener('hashchange',loadFromURL);
 loadFromURL();
 </script>

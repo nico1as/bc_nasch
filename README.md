@@ -1,8 +1,14 @@
 # bc_nasch — Transaction brute Bitcoin
 
-[Ouvrir la transaction de Noël](https://nico1as.github.io/bc_nasch/)
+[Ouvrir la vue classique](https://nico1as.github.io/bc_nasch/)
 
-La page affiche les octets d’une transaction Bitcoin avec les positions à gauche et la transcription ASCII à droite. Elle récupère un exemple public au démarrage. **Rechercher** permet de saisir un autre TXID ou une adresse publique.
+Saisir un TXID ou une adresse publique pour lire une transaction Bitcoin. Aucune transaction de démonstration ne se charge automatiquement. La vue classique montre les positions, les octets hexadécimaux, l’ASCII et les valeurs décodées.
+
+La colonne ASCII garde un emplacement par octet. Un point médian représente tout octet hors des caractères imprimables de 0x20 à 0x7E. La dernière colonne décode séparément le message UTF-8, le montant en satoshis et BTC, et l’adresse du script de sortie. Sur écran étroit, le décodage se place sous chaque groupe d’octets. Les positions des lignes restent exactes, même lorsque le texte passe à la ligne avant une lettre multioctet.
+
+## Préparer un message
+
+Le formulaire de brouillon encode localement le texte en UTF-8 et affiche le script OP_RETURN avec son préfixe. Il ne crée ni transaction ni paiement. Le texte est inclus dans le fragment `#message=...` du lien et reste visible à quiconque possède ce lien. Il peut aussi rester dans l’historique du navigateur. Le brouillon ne déclenche aucune requête aux explorateurs et ne modifie aucun enregistrement Bitcoin.
 
 ## Lire les couleurs
 
@@ -31,7 +37,7 @@ La page consulte en HTTPS les endpoints de mempool.space, puis Blockstream Esplo
 
 Elle compare chaque sortie de l'API avec la transaction brute, et recalcule localement le TXID en SHA256d (hors witness pour SegWit) lorsque Web Crypto est disponible. La confirmation et l'horodatage proviennent de l'explorateur, et ne constituent pas une validation complète par un nœud Bitcoin local. Les montants affichés correspondent à des sorties historiques, pas nécessairement à un solde non dépensé.
 
-Le bouton Exemple réel recherche la transaction publique contenant « Merry Christmas! » documentée par https://ra0.org/op-return/144a014b96a7c359320ffbf01879c621d28a5a5a49eea040b9e4f2d6b3ba5916/0 . Elle n'a rien à voir avec le cadeau personnel. Le site n'invente aucune donnée si les API sont indisponibles.
+Le site signale les erreurs des explorateurs en cas de données indisponibles.
 
 ## Pour le cadeau SATSCARD
 

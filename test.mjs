@@ -102,3 +102,35 @@ for(const [script,addr] of [
   ['6a0101',''],['51','']
 ])assert.equal(await vm.runInContext("scriptAddress({start:0,script:hexBytes('"+script+"')})",context),addr);
 console.log('PASS — Christmas mainnet TXID, 2994 sats, raw destination, address mismatch, Bech32 / Bech32m / Base58Check.');
+
+// A draft is a data-carrier script, never a transaction or a payment.
+for(const [size,prefix] of [[1,'6a01'],[75,'6a4b'],[76,'6a4c4c'],[80,'6a4c50'],[85,'6a4c55'],[255,'6a4cff'],[256,'6a4d0001']]){
+ const draft=vm.runInContext("draftScript('x'.repeat("+size+"))",context);
+ assert.equal(draft.size,size);
+ assert.equal(Buffer.from(draft.b).toString('hex'),prefix+'78'.repeat(size));
+ assert.equal(draft.out[0].data.chunks[0].bytes.length,size);
+}
+assert.throws(()=>vm.runInContext("draftScript('')",context));
+const textSample='école à Noël — café 1234 🌍, bonne journée !';
+context.textSample=textSample;
+for(const width of [8,16]){
+  context.width=width;
+  const data=vm.runInContext(`(()=>{
+    const draft=draftScript(textSample),b=draft.b;
+    let decoded='',ascii='',hex='';
+    for(let i=draft.header;i<b.length;){
+      const end=nextRow(b,i,b.length,width,true);
+      if(end<=i||end>i+width)throw Error('Incorrect row size');
+      const part=b.subarray(i,end);
+      decoded+=new TextDecoder('utf-8',{fatal:true}).decode(part);
+      ascii+=asciiText(part);hex+=hx(part);i=end;
+    }
+    return {decoded,ascii,hex,payments:annotations(draft,[],'').payments.length};
+  })()`,context);
+  assert.equal(data.decoded,textSample);
+  assert.equal(data.hex,Buffer.from(textSample).toString('hex'));
+  assert.equal(data.ascii.length,Buffer.byteLength(textSample));
+  assert.equal(data.payments,0);
+}
+assert.equal(vm.runInContext("asciiText(hexBytes('4ec3ab6c2000ff'))",context),'N··l ··');
+console.log('PASS — Separate ASCII, UTF-8, push lengths, row boundaries, drafts without payments.');
