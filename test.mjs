@@ -133,4 +133,25 @@ for(const width of [8,16]){
   assert.equal(data.payments,0);
 }
 assert.equal(vm.runInContext("asciiText(hexBytes('4ec3ab6c2000ff'))",context),'N··l ··');
-console.log('PASS — Separate ASCII, UTF-8, push lengths, row boundaries, drafts without payments.');
+assert.equal(vm.runInContext('draftEncoding(textSample)',context),'UTF-8');
+for(const size of [74,75,76,77,80]){
+  const msg=("You're here :-) 2026! ".repeat(5)).slice(0,size);
+  context.msg=msg;
+  assert.equal(vm.runInContext('draftEncoding(msg)',context),'ASCII');
+  for(const width of [8,16]){
+    context.width=width;
+    const rows=vm.runInContext(`(()=>{
+      const {b,header}=draftScript(msg),rows=[];
+      for(let i=header;i<b.length;){
+        const edge=nextRow(b,i,b.length,width,true);
+        if(edge<=i||edge>i+width)throw Error('Incorrect row size');
+        rows.push(asciiText(b.subarray(i,edge)));
+        i=edge;
+      }
+      return rows;
+    })()`,context);
+    assert.equal(rows.join(''),msg);
+  }
+}
+assert.equal(vm.runInContext("draftEncoding('A\\nB')",context),'UTF-8');
+console.log('PASS — Two-column view, byte offsets, pure ASCII and UTF-8, draft scripts and payment isolation.');

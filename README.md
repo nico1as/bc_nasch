@@ -2,13 +2,13 @@
 
 [Ouvrir la vue classique](https://nico1as.github.io/bc_nasch/)
 
-Saisir un TXID ou une adresse publique pour lire une transaction Bitcoin. Aucune transaction de démonstration ne se charge automatiquement. La vue classique montre les positions, les octets hexadécimaux, l’ASCII et les valeurs décodées.
+Saisir un TXID ou une adresse publique pour lire une transaction Bitcoin. Aucune transaction de démonstration ne se charge automatiquement. La vue classique affiche deux colonnes, l’hexadécimal à gauche et l’ASCII à droite. En marge, la position du premier octet est exprimée en hexadécimal. Les transactions sont présentées sur 16 octets par ligne ou 8 sur mobile.
 
-La colonne ASCII garde un emplacement par octet. Un point médian représente tout octet hors des caractères imprimables de 0x20 à 0x7E. La dernière colonne décode séparément le message UTF-8, le montant en satoshis et BTC, et l’adresse du script de sortie. Sur écran étroit, le décodage se place sous chaque groupe d’octets. Les positions des lignes restent exactes, même lorsque le texte passe à la ligne avant une lettre multioctet.
+Un point médian représente tout octet hors de l’ASCII imprimable (0x20 à 0x7E). La légende affiche le texte en UTF-8, le montant et l’adresse du destinataire. Une sélection colorée donne accès au détail des octets.
 
 ## Préparer un message
 
-Le formulaire de brouillon encode localement le texte en UTF-8 et affiche le script OP_RETURN avec son préfixe. Il ne crée ni transaction ni paiement. Le texte est inclus dans le fragment `#message=...` du lien et reste visible à quiconque possède ce lien. Il peut aussi rester dans l’historique du navigateur. Le brouillon ne déclenche aucune requête aux explorateurs et ne modifie aucun enregistrement Bitcoin.
+Le formulaire de brouillon encode localement le texte en UTF-8 et affiche le script OP_RETURN avec son préfixe. Pour un brouillon, la première ligne isole le préfixe et les suivantes regroupent les mots autant que possible, sans modifier les octets. L’indication ASCII confirme que chaque octet du message est directement lisible. Le formulaire ne crée ni transaction ni paiement. Le texte est inclus dans le fragment `#message=...` du lien et reste visible à quiconque possède ce lien. Il peut aussi rester dans l’historique du navigateur. Le brouillon ne déclenche aucune requête aux explorateurs et ne modifie aucun enregistrement Bitcoin.
 
 ## Lire les couleurs
 
