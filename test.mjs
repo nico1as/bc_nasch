@@ -113,45 +113,43 @@ for(const [size,prefix] of [[1,'6a01'],[75,'6a4b'],[76,'6a4c4c'],[80,'6a4c50'],[
 assert.throws(()=>vm.runInContext("draftScript('')",context));
 const textSample='école à Noël — café 1234 🌍, bonne journée !';
 context.textSample=textSample;
-for(const width of [8,16]){
-  context.width=width;
-  const data=vm.runInContext(`(()=>{
-    const draft=draftScript(textSample),b=draft.b;
-    let decoded='',ascii='',hex='';
-    for(let i=draft.header;i<b.length;){
-      const end=nextRow(b,i,b.length,width,true);
-      if(end<=i||end>i+width)throw Error('Incorrect row size');
-      const part=b.subarray(i,end);
-      decoded+=new TextDecoder('utf-8',{fatal:true}).decode(part);
-      ascii+=asciiText(part);hex+=hx(part);i=end;
-    }
-    return {decoded,ascii,hex,payments:annotations(draft,[],'').payments.length};
-  })()`,context);
-  assert.equal(data.decoded,textSample);
-  assert.equal(data.hex,Buffer.from(textSample).toString('hex'));
-  assert.equal(data.ascii.length,Buffer.byteLength(textSample));
-  assert.equal(data.payments,0);
-}
-assert.equal(vm.runInContext("asciiText(hexBytes('4ec3ab6c2000ff'))",context),'N··l ··');
+
 assert.equal(vm.runInContext('draftEncoding(textSample)',context),'UTF-8');
-for(const size of [74,75,76,77,80]){
-  const msg=("You're here :-) 2026! ".repeat(5)).slice(0,size);
-  context.msg=msg;
-  assert.equal(vm.runInContext('draftEncoding(msg)',context),'ASCII');
-  for(const width of [8,16]){
-    context.width=width;
-    const rows=vm.runInContext(`(()=>{
-      const {b,header}=draftScript(msg),rows=[];
-      for(let i=header;i<b.length;){
-        const edge=nextRow(b,i,b.length,width,true);
-        if(edge<=i||edge>i+width)throw Error('Incorrect row size');
-        rows.push(asciiText(b.subarray(i,edge)));
-        i=edge;
-      }
-      return rows;
-    })()`,context);
-    assert.equal(rows.join(''),msg);
-  }
-}
 assert.equal(vm.runInContext("draftEncoding('A\\nB')",context),'UTF-8');
-console.log('PASS — Two-column view, byte offsets, pure ASCII and UTF-8, draft scripts and payment isolation.');
+assert.equal(vm.runInContext("asciiText(hexBytes('4ec3ab6c2000ff'))",context),'N··l ··');
+context.card='bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+for(const size of [1,74,75,76,77,80,249,250,255,256,65535]){
+  const msg=("You're here :-) 2026! ".repeat(Math.ceil(size/20))).slice(0,size);
+  context.msg=msg;
+  const g=vm.runInContext("giftData(msg,'400000',card)",context);
+  assert.equal(g.encoding,'ASCII');
+  assert.equal(Buffer.from(g.program).toString('hex'),'751e76e8199196d454941c45d1b3a323f1433bd6');
+  context.g=g;
+  const layout=vm.runInContext('giftLayout(g)',context);
+  const bytes=layout.bytes;
+  const [messageRange,valueRange,targetRange]=layout.ranges;
+  assert.equal(bytes.filter(b=>b===null).length,36);
+  assert.equal(Buffer.from(bytes.slice(messageRange.start,messageRange.end)).toString('ascii'),msg);
+  assert.equal(Buffer.from(bytes.slice(valueRange.start,valueRange.end)).toString('hex'),'801a060000000000');
+  assert.deepEqual(Array.from(bytes.slice(targetRange.start,targetRange.end)),Array.from(g.program));
+  // Insert a test input in memory only, to check every field against the actual parser.
+  context.stub=Buffer.from(bytes.map(b=>b===null?0xaa:b)).toString('hex');
+  const parsed=vm.runInContext('parseRaw(stub)',context);
+  assert.equal(parsed.out[1].value,400000);
+  assert.equal(parsed.out[1].valueStart,valueRange.start);
+  assert.equal(parsed.out[0].data.chunks[0].bytes.length,size);
+  assert.equal(parsed.out[0].start+parsed.out[0].data.chunks[0].start,messageRange.start);
+  assert.equal(parsed.out[1].start+2,targetRange.start);
+}
+assert.equal(vm.runInContext("giftLayout(giftData('ok','','')).bytes.filter(x=>x===null).length",context),64);
+assert.equal(vm.runInContext("giftData('text','1',card.toUpperCase()).address",context),context.card);
+assert.equal(vm.runInContext("giftData('text','1','').program",context),null);
+for(const value of ['0','-1','1e9','9000000000000000','abc','0.001']){
+  context.bad=value;
+  assert.throws(()=>vm.runInContext("giftData('OK',bad,'')",context),/montant/);
+}
+for(const address of [context.card.slice(0,-1)+'x','bC1'+context.card.slice(3),'bc1q','not an address']){
+  context.badAddress=address;
+  assert.throws(()=>vm.runInContext("giftData('OK','1',badAddress)",context),/adresse/i);
+}
+console.log('PASS — Layout offsets, ASCII and UTF-8, unavailable fields, amount validation and address checksum.');

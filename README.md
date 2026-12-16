@@ -8,7 +8,11 @@ Un point médian représente tout octet hors de l’ASCII imprimable (0x20 à 0x
 
 ## Préparer un message
 
-Le formulaire de brouillon encode localement le texte en UTF-8 et affiche le script OP_RETURN avec son préfixe. Pour un brouillon, la première ligne isole le préfixe et les suivantes regroupent les mots autant que possible, sans modifier les octets. L’indication ASCII confirme que chaque octet du message est directement lisible. Le formulaire ne crée ni transaction ni paiement. Le texte est inclus dans le fragment `#message=...` du lien et reste visible à quiconque possède ce lien. Il peut aussi rester dans l’historique du navigateur. Le brouillon ne déclenche aucune requête aux explorateurs et ne modifie aucun enregistrement Bitcoin.
+Le formulaire affiche le texte, le montant prévu en satoshis et l’adresse publique de la carte (facultative, au format bc1q P2WPKH, 42 caractères). Il contrôle la somme de vérification de l’adresse et dérive le programme témoin localement. Seul le script OP_RETURN est proposé à la copie. Le site ne signe et ne diffuse aucune transaction.
+
+La maquette montre un modèle non signé à une entrée et deux sorties, OP_RETURN puis SATSCARD. Les octets inconnus, dont la référence à la transaction précédente, sont marqués `??`. Le nombre, l’ordre et la position des champs pourront changer dans la transaction réelle. La recherche d’un TXID permet de lire la transaction effectivement publiée. Elle ne modifie aucun octet.
+
+Pour les brouillons, les paramètres `message`, `sats` et `to` sont placés après le `#` dans le lien. Le texte, le montant et l’adresse sont visibles par quiconque possède ce lien ou le QR code, et peuvent rester dans l’historique du navigateur. Les brouillons ne contactent aucun explorateur. Un QR code est généré localement pour les liens ne dépassant pas 271 octets.
 
 ## Lire les couleurs
 
@@ -47,4 +51,4 @@ Sur le site hébergé, sélectionner l’adresse de réception dans les sorties 
 
 ## Tests locaux
 
-Exécuter `node test.mjs` avec Node.js 20 ou plus récent. Les tests hors ligne couvrent la transaction publique de Noël, les transactions à plusieurs sorties, les adresses standard, le rejet d’une adresse incohérente et un vecteur de référence QR.
+Exécuter `node test.mjs` avec Node.js 20 ou plus récent. Les tests hors ligne couvrent la transaction publique de Noël, les transactions à plusieurs sorties, les adresses standard, le rejet d’une adresse incohérente et un vecteur de référence QR, les montants, la validation des adresses et la position des octets dans la maquette.

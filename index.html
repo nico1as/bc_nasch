@@ -165,13 +165,11 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
  .hexOnly #raw{padding:0;font-size:11pt}
 }
 .legend #message{display:block;overflow:visible;line-height:1.55}
-.readHelp{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
-.hexOnly .readHelp,.draft .bottom,.draft details,.draft .legend .target,.draft .legend .value{display:none}
-.draft .legend{grid-template-columns:minmax(0,1fr)}
-.draft .legend button.message{padding:18px 19px}
-.draft .legend #message{font-size:clamp(16px,1.56vw,19px);font-weight:550;white-space:pre-wrap}
+.draft #draftHelp{font:13px/1.45 var(--mono);color:var(--ink)}
+.draft details,.draft #filter{display:none}
 .draft #subtitle{color:var(--message)}
-.draft.hexOnly .bar{display:flex}
+.draft .legend #message{font-size:14px}
+#compose input{width:100%;font:14px var(--mono);padding:10px 12px}
 #compose{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:27px 0 12px;border-top:1px solid var(--line);padding-top:23px}
 #compose label,.lookup-title{font-weight:580;font-size:17px}
 .lookup-title{display:block;margin-bottom:8px}
@@ -183,28 +181,21 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
 .home{max-width:920px}
 .home .nav{display:none}
 .home #lookup{padding-top:38px}
-.draft #filter{display:none}
 @media screen and (max-width:640px){
- .draft .legend button.message{padding:14px}
  .tools{flex-wrap:wrap}
  #compose button{padding:9px 12px}
- .readHelp{font-size:12px}
+ .draft .legend #message{font-size:12px}
+ .draft .tools button{padding:7px 8px}
+ .draft .tools{margin-left:0}
 }
 @media print{
- main{width:100%}
- .draft .legend button.message{padding:12pt 14pt}
- .draft .legend #message{font-size:11.5pt;line-height:1.6}
- .draft .bar,.draft.hexOnly .bar{display:block}
- .draft .bar h1{font-size:17pt}
+ :root{font-family:Arial,sans-serif}
+ .legend small{font-family:Arial,sans-serif}
  .draft #subtitle{color:#75410d}
- .readHelp{font-size:8.8pt;margin-top:8pt;break-inside:avoid}
- .draft #raw{padding:15pt 0}
- .draft #raw mark.message{background:#ffefd8!important;text-decoration:none}
- .draft .legend .value,.draft .legend .target{display:none!important}
- .legend #message{font-size:9pt}
-}
-@media print{
- .draft #readHelp,.draft .bar h1{font-family:Arial,sans-serif}
+ .draft #draftHelp{font-size:9pt}
+ .draft .legend #message{font-size:9pt}
+ .draft #raw mark.message{background:#ffefd8!important}
+ .draft #raw mark.target{background:#e2f2ff!important}
 }
 </style>
 </head>
@@ -225,8 +216,12 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
   <form id="compose">
     <label for="draftText">Préparer un message OP_RETURN</label>
     <textarea id="draftText" placeholder="Ton message" spellcheck="false" maxlength="16000" autocomplete="off" required></textarea>
-    <div class="composeRow"><span id="count"></span><button type="submit" class="primary">Voir le message en hexadécimal</button></div>
-    <p class="hint">Aperçu local sans envoi à Bitcoin. Toute personne ayant le lien du brouillon peut lire le texte.</p>
+    <label for="sats">Montant prévu en satoshis (facultatif)</label>
+    <input id="sats" type="text" inputmode="numeric" maxlength="16" autocomplete="off">
+    <label for="to">Adresse publique de la SATSCARD (facultatif)</label>
+    <input id="to" type="text" placeholder="bc1q…" maxlength="42" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <div class="composeRow"><span id="count"></span><button type="submit" class="primary">Afficher la maquette</button></div>
+    <p class="hint">Aperçu local sans envoi à Bitcoin. Le lien et le QR code contiennent le texte et les valeurs renseignées.</p>
   </form>
 </section>
 <div id="notice" role="status" hidden></div>
@@ -247,10 +242,10 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
   <div id="info" role="status" hidden></div>
   <div class="dump"><div id="raw" aria-label="Octets de la transaction Bitcoin"></div>
   <button id="allBytes" hidden></button></div>
-  <p id="readHelp" class="readHelp"></p>
   <div class="bottom">
     <div class="id">
       <a id="explorer" target="_blank" rel="noopener noreferrer" title="Vérifier sur l’explorateur"><span id="txid"></span> ↗</a>
+      <span id="draftHelp"></span>
       <span id="source"></span>
     </div>
     <div id="qrBox" class="qr" hidden><canvas id="qrCode" width="650" height="650" aria-label="QR code de la transaction"></canvas>
@@ -344,9 +339,13 @@ function qrMatrix(value) {
   return matrix;
 }
 function sharedURL(){
-  if(!current||current.draft||!/^https?:$/.test(location.protocol))return '';
+  if(!current||!/^https?:$/.test(location.protocol))return '';
   const url=new URL(location.href);
   url.search='';
+  if(current.draft){
+    url.hash=new URLSearchParams(current.fields).toString();
+    return url.href;
+  }
   const values=new URLSearchParams({tx:current.txid});
   if(current.address)values.set('address',current.address);
   url.hash=values.toString();
@@ -354,6 +353,8 @@ function sharedURL(){
 }
 function showCode(){
   const url=sharedURL(),container=$('qrBox');
+  $('qrDownload').removeAttribute('href');
+  $('qrCode').setAttribute('aria-label',current?.draft?'QR code du brouillon local':'QR code de la transaction');
   container.hidden=true;
   if(!url)return;
   try{
@@ -362,7 +363,7 @@ function showCode(){
     ctx.fillStyle='#111b16';
     rows.forEach((row,y)=>row.forEach((bit,x)=>{if(bit)ctx.fillRect((x+4)*10,(y+4)*10,10,10)}));
     $('qrDownload').href=canvas.toDataURL('image/png');
-    $('qrDownload').download='bitcoin-'+current.txid.slice(0,12)+'.png';
+    $('qrDownload').download=current.draft?'bitcoin-apercu.png':'bitcoin-'+current.txid.slice(0,12)+'.png';
     container.hidden=false;
   }catch{container.hidden=true}
 }
@@ -539,12 +540,21 @@ function explain(field){
     btn.setAttribute('aria-pressed',String(field===btn.dataset.field));
   if(!field){delete $('raw').dataset.focus;return}
   $('raw').dataset.focus=field;
+  if(view.draft){
+    const g=view.draft;
+    const legend={
+      message:'OP_RETURN · '+g.encoding+' · '+g.data.size+' octets\n'+g.text,
+      target:g.address?('SATSCARD · '+hx(g.program)+' → '+g.address):'Adresse publique à préciser dans Modifier. Les octets inconnus sont indiqués par ??.',
+      value:g.amount?hx(g.amountBytes)+' → '+sat(g.amount)+' · '+btc(g.amount):'Montant à préciser.'
+    };
+    output.textContent=legend[field];return;
+  }
   const byIndex=new Map(ann.payments.map(pay=>[pay.i,pay]));
   const decoded=new Map(ann.messages.map(m=>[m.i,readable(m)]));
   for(const r of ann.ranges){
     if(r.field!==field)continue;
     const bytes=parsed.b.subarray(r.start,r.end);
-    const pos=(view.draft?'Texte '+view.draft.encoding:'Sortie #'+r.i)+' · '+offsetText(r.start)+'–'+offsetText(r.end-1);
+    const pos=('Sortie #'+r.i)+' · '+offsetText(r.start)+'–'+offsetText(r.end-1);
     const line=el('div');
     line.append(el('div','',pos+'  /  '+spaced(bytes)));
     const pay=byIndex.get(r.i);
@@ -566,7 +576,7 @@ function explain(field){
 }
 function selectField(field){
   if(compact)return;
-  if(active!==field&&!expanded&&view.ann.ranges.some(r=>r.field===field&&r.end>initialLimit)){
+  if(!view.draft&&active!==field&&!expanded&&view.ann.ranges.some(r=>r.field===field&&r.end>initialLimit)){
     expanded=true;
     drawBytes();
   }
@@ -575,19 +585,6 @@ function selectField(field){
 function asciiText(bytes){
   return Array.from(bytes,b=>b>=32&&b<=126?String.fromCharCode(b):'·').join('');
 }
-// One glyph per byte on the ASCII side. If the UTF-8 message is valid,
-// start a fresh row before a multi-byte character would straddle two rows.
-function nextRow(bytes,start,end,width,text){
-  let limit=Math.min(start+width,end);
-  if(text&&limit<end){
-    while(limit>start&&(bytes[limit]&0xc0)===0x80)limit--;
-    // Keep words together when there is a nearby space, without dropping it.
-    if(bytes[limit]!==32){
-      for(let j=limit-1;j>=start+Math.floor(width/3);j--)if(bytes[j]===32){limit=j+1;break}
-    }
-  }
-  return limit===start?Math.min(start+width,end):limit;
-}
 function makeRow(offset,hex,ascii){
   const row=el('div','line');
   row.append(el('span','offset',offset),hex,ascii);
@@ -595,7 +592,8 @@ function makeRow(offset,hex,ascii){
 }
 function drawBytes(forPrint=false){
   if(!view)return;
-  const {parsed,ann,draft}=view;
+  if(view.draft){drawGift(forPrint);return}
+  const {parsed,ann}=view;
   const all=parsed.b.length;
   const limit=expanded||forPrint||compact?all:Math.min(all,initialLimit);
   const width=forPrint||!window.matchMedia('(max-width:640px)').matches?16:8;
@@ -613,16 +611,14 @@ function drawBytes(forPrint=false){
     const mark=el('mark',range.field,label);
     mark.dataset.field=range.field;
     const out=parsed.out[range.i];
-    mark.title=draft?'Texte '+draft.encoding:annotationText[range.field]+' · sortie #'+range.i;
+    mark.title=annotationText[range.field]+' · sortie #'+range.i;
     if(range.field!=='message')mark.title+=' · '+sat(out.value)+' · '+btc(out.value)+
       ' · '+(view.tx.vout[range.i].scriptpubkey_address||'Script sans adresse');
     node.append(mark);
   }
   const stride=compact?1024:width;
   for(let base=0;base<limit;){
-    const end=!compact&&draft
-      ? (base===0?parsed.header:nextRow(parsed.b,base,limit,width,true))
-      : Math.min(limit,base+stride);
+    const end=Math.min(limit,base+stride);
     const hexes=compact?null:el('span','hex'),ascii=compact?null:el('span','ascii');
     for(let i=base;i<end;){
       while(ann.ranges[cursor]&&ann.ranges[cursor].end<=i)cursor++;
@@ -643,7 +639,7 @@ function drawBytes(forPrint=false){
   if(limit<all)set('allBytes','Afficher les '+num(all-limit)+' octets suivants');
 }
 function render(result,address){
-  previewMode(false);
+  set('draftHelp','');previewMode(false);$('explorer').hidden=false;
   const {p,tx,parsed,computed,tip,raw}=result;
   const {status,vout}=tx;
   const ann=annotations(parsed,vout,address);
@@ -765,6 +761,123 @@ function draftScript(text){
   const out=[{start:0,script:b,data:pushes(b)}];
   return {b,out,size:n,header:prefix.length};
 }
+// Display-only layout. Never supply substitute transaction identifiers or addresses.
+function giftData(text, amountText, recipient){
+  const data=draftScript(text);
+  if(utf8(data.b.subarray(data.header))==null)throw Error('Le message contient un caractère de contrôle.');
+  const amount=amountText?Number(amountText):null;
+  if(amountText&&(!/^[1-9][0-9]{0,15}$/.test(amountText)||!Number.isSafeInteger(amount)||amount>2100000000000000))
+    throw Error('Saisis un montant entier et positif en satoshis.');
+  const address=recipient?normalizeAddress(recipient):'';
+  const program=address?cardProgram(recipient):null;
+  const amountBytes=amount===null?null:new Uint8Array(8);
+  if(amountBytes)new DataView(amountBytes.buffer).setBigUint64(0,BigInt(amount),true);
+  const fields={message:text};
+  if(amount!==null)fields.sats=String(amount);
+  if(address)fields.to=address;
+  return {data,text,amount,address,amountBytes,program,fields,encoding:draftEncoding(text)};
+}
+// Only a standard native SegWit v0 public address (SATSCARD). Round-trip for the checksum.
+function cardProgram(input){
+  if(input!==input.toLowerCase()&&input!==input.toUpperCase())throw Error('Adresse SATSCARD avec casse mixte.');
+  const address=input.toLowerCase();
+  const invalid=()=>{throw Error('Vérifie l’adresse publique SATSCARD (bc1q, 42 caractères).')};
+  if(!address.startsWith('bc1q')||address.length!==42)invalid();
+  const program=[];
+  let bits=0,n=0;
+  for(const ch of address.slice(4,-6)){
+    const index='qpzry9x8gf2tvdw0s3jn54khce6mua7l'.indexOf(ch);
+    if(index<0)invalid();
+    n=(n<<5)|index;bits+=5;
+    if(bits>=8){bits-=8;program.push((n>>bits)&255)}
+  }
+  if(program.length!==20||witnessAddress(0,program)!==address)invalid();
+  return Uint8Array.from(program);
+}
+// A display template only. Unknown bytes have no numeric value. There is no
+// previous transaction, signature, hash, or broadcastable payment in this model.
+function giftLayout(g){
+  const n=g.data.b.length;
+  const length=n<253?[n]:n<65536?[253,n&255,n>>>8]:[254,n&255,(n>>>8)&255,n>>>16,0];
+  const unknown=n=>Array(n).fill(null);
+  const bytes=[2,0,0,0,1,...unknown(36),0,253,255,255,255,2,...Array(8).fill(0),...length];
+  const start=bytes.length+g.data.header;
+  bytes.push(...g.data.b);
+  const valueStart=bytes.length;
+  bytes.push(...(g.amountBytes||unknown(8)),22,0,20);
+  const targetStart=bytes.length;
+  bytes.push(...(g.program||unknown(20)),0,0,0,0);
+  const ranges=[{field:'message',i:0,start,end:start+g.data.size}];
+  if(g.amountBytes)ranges.push({field:'value',i:1,start:valueStart,end:valueStart+8});
+  ranges.push({field:'target',i:1,start:targetStart,end:targetStart+20,type:'P2WPKH · SATSCARD'});
+  return {bytes,ranges};
+}
+function drawGift(printing){
+  const {draft,layout}=view;
+  const raw=$('raw'),frag=document.createDocumentFragment();
+  const width=printing||!window.matchMedia('(max-width:640px)').matches?16:8;
+  const hexByte=b=>b===null?'??':b.toString(16).padStart(2,'0');
+  if(compact){
+    const part=el('span','message',hx(draft.data.b));
+    frag.append(part);
+  }else{
+    const labels=Array.from({length:width},(_,i)=>hexByte(i)).join(' ');
+    const ruler=makeRow('POS.',el('span','',labels),el('span','ascii','ASCII'));
+    ruler.classList.add('ruler');ruler.setAttribute('aria-hidden','true');frag.append(ruler);
+    for(let i=0;i<layout.bytes.length;i+=width){
+      const hexes=el('span','hex'),ascii=el('span','ascii');
+      const end=Math.min(layout.bytes.length,i+width);
+      for(let j=i;j<end;){
+        const r=layout.ranges.find(x=>x.start<=j&&x.end>j);
+        const until=Math.min(end,r?r.end:layout.ranges.find(x=>x.start>j)?.start??end);
+        const slice=layout.bytes.slice(j,until);
+        if(j>i)hexes.append(document.createTextNode(' '));
+        for(const [column,label] of [[hexes,slice.map(hexByte).join(' ')],[ascii,asciiText(slice)]]){
+          const node=el(r?'mark':'span',r?.field||'',label);
+          if(r){node.dataset.field=r.field;node.title=annotationText[r.field]}
+          column.append(node);
+        }
+        j=until;
+      }
+      frag.append(makeRow(offsetText(i),hexes,ascii));
+    }
+  }
+  raw.textContent='';raw.append(frag);$('allBytes').hidden=true;
+}
+function preview(params){
+  ++requestNo;reset();notice('');$('submit').disabled=false;
+  $('chooser').hidden=true;$('filter').hidden=true;
+  historyAddress='';addressHistory=[];cursor=null;$('query').value='';
+  const text=params.get('message');
+  $('draftText').value=text;$('sats').value=params.get('sats')||'';$('to').value=params.get('to')||'';
+  countDraft();
+  try{
+    const draft=giftData(text,params.get('sats'),params.get('to'));
+    const {amount,address,amountBytes,data,encoding,fields}=draft;
+    const layout=giftLayout(draft);
+    view={draft,layout,ann:{ranges:layout.ranges}};
+    current={raw:hx(data.b),draft:true,fields};
+    previewMode(true);
+    set('message',text);
+    set('valueLabel','Montant prévu · sortie #1');
+    set('amount',amount?sat(amount):'À préciser');
+    set('amountBtc',amount?btc(amount):'');
+    $('amountRaw').hidden=!amount;
+    set('amountRaw',amount?hx(amountBytes):'');
+    set('addressLabel','Destinataire · sortie #1');
+    set('address',address||'SATSCARD · adresse à renseigner');
+    set('subtitle','Maquette · Non inscrite sur Bitcoin · '+num(data.size)+' octets '+encoding);
+    set('txid','');$('explorer').hidden=true;$('explorer').removeAttribute('href');
+    set('draftHelp','Les ?? indiquent les octets inconnus.');
+    $('metadata').textContent='';
+    $('empty').hidden=true;$('certificate').hidden=false;$('print').disabled=false;
+    for(const btn of document.querySelectorAll('.legend button')){
+      btn.disabled=!layout.ranges.some(r=>r.field===btn.dataset.field);
+      btn.title=btn.disabled?'Champ à renseigner':'Repérer ces octets et afficher leur décodage';
+    }
+    showSearch(false);explain(null);drawBytes();showCode();showDraftSource();
+  }catch(e){failed(e)}
+}
 $('searchForm').addEventListener('submit',e=>{
   e.preventDefault();
   const q=$('query').value.trim();
@@ -805,8 +918,9 @@ $('mode').onclick=()=>{
   compact=!compact;
   $('certificate').classList.toggle('hexOnly',compact);
   $('mode').setAttribute('aria-pressed',String(compact));
-  $('mode').title=compact?'Revenir aux octets avec légende':'Afficher et imprimer uniquement les octets';
+  $('mode').title=compact?'Revenir aux octets avec légende':view.draft?'Afficher uniquement le script OP_RETURN':'Afficher et imprimer uniquement les octets';
   set('mode',compact?'Légende':'Hex seul');
+  if(view.draft)set('heading',compact?'Script OP_RETURN':'Transaction brute');
   explain(null);drawBytes();
 };
 $('print').onclick=()=>window.print();
@@ -822,52 +936,28 @@ $('share').onclick=()=>{
 $('copyHex').onclick=()=>current&&copy(current.raw);
 function previewMode(yes){
   $('certificate').classList.toggle('draft',yes);
-  set('heading',yes?'Aperçu du message':'Transaction brute');
-  document.title=yes?'bc_nasch · Aperçu du message':'bc_nasch · Transaction brute Bitcoin';
+  set('heading','Transaction brute');
+  $('mode').title=yes?'Afficher uniquement le script OP_RETURN':'Afficher et imprimer uniquement les octets';
+  document.title=yes?'bc_nasch · Transaction brute · Aperçu':'bc_nasch · Transaction brute Bitcoin';
   set('messageLabel',yes?'Message · '+view.draft.encoding:'Message');
   set('copyHex',yes?'Copier le script':'Copier');
   $('copyHex').title=yes?'Copier le script OP_RETURN en hexadécimal':'Copier tous les octets sans espaces';
   $('edit').hidden=!yes;
-  $('raw').setAttribute('aria-label',yes?'Script OP_RETURN en préparation':'Octets de la transaction Bitcoin');
-  set('readHelp',yes?
-    'La première ligne contient le préfixe OP_RETURN. Le message commence à la deuxième ligne, en orange.'+
-    (view.draft.encoding==='ASCII'?'':' Les points représentent les octets hors ASCII imprimable.') :
-    'Chaque point représente un octet hors ASCII imprimable. Sélectionne une zone colorée pour lire le message, le montant ou l’adresse.');
+  if(!yes)$('qrDownload').textContent='Télécharger le QR code';
+  $('raw').setAttribute('aria-label',yes?'Disposition indicative d’une transaction non signée':'Octets de la transaction Bitcoin');
+}
+function showDraftSource(){
+  const note=$('qrBox').hidden?'':' Le QR code ouvre cet aperçu.';
+  set('source','Modèle non signé à une entrée et deux sorties.'+note);
 }
 function countDraft(){
   const n=new TextEncoder().encode($('draftText').value).length;
   set('count',num(n)+' octets '+draftEncoding($('draftText').value)+(n>80?' · dépasse la limite de certains portefeuilles (80 octets)':''));
 }
-function preview(text){
-  ++requestNo;
-  reset();notice('');
-  $('submit').disabled=false;
-  $('chooser').hidden=true;$('filter').hidden=true;
-  historyAddress='';addressHistory=[];cursor=null;
-  $('query').value='';
-  $('draftText').value=text;
-  countDraft();
-  try{
-    const parsed=draftScript(text);
-    const ann=annotations(parsed,[],'');
-    if(ann.messages[0]?.text==null)throw Error('Le texte contient un caractère de contrôle non imprimable.');
-    view={parsed,ann,draft:{encoding:draftEncoding(text)}};
-    current={raw:hx(parsed.b),draft:true};
-    previewMode(true);
-    $('message').textContent=text;
-    set('subtitle','Brouillon local · Non inscrit sur Bitcoin · '+num(parsed.size)+' octets '+view.draft.encoding+' · Script de '+num(parsed.b.length)+' octets');
-    set('txid','');set('source','');$('metadata').textContent='';
-    $('explorer').removeAttribute('href');
-    $('qrDownload').removeAttribute('href');
-    $('empty').hidden=true;$('certificate').hidden=false;$('print').disabled=false;
-    const label=document.querySelector('.legend button.message');
-    label.disabled=false;label.title='Voir les octets du message';
-    showSearch(false);explain(null);drawBytes();
-  }catch(e){failed(e)}
-}
 function openDraftForm(){
   showSearch(true);
   $('draftText').focus();
+  $('lookup').scrollIntoView({block:'start'});
 }
 function loadFromURL(){
   const fragment=new URLSearchParams(location.hash.slice(1));
@@ -879,7 +969,7 @@ function loadFromURL(){
   $('mode').setAttribute('aria-pressed','false');set('mode','Hex seul');
   $('mode').title='Afficher et imprimer uniquement les octets';
   if(fragment.has('message')){
-    preview(fragment.get('message'));
+    preview(fragment);
   }else if(q){
     $('query').value=q;
     run(q,tx?address:'');
@@ -895,7 +985,11 @@ $('compose').onsubmit=e=>{
   e.preventDefault();
   const text=$('draftText').value;
   if(!text.trim()){notice('Écris un message à prévisualiser.');return}
-  const hash='#message='+encodeURIComponent(text);
+  const fields=new URLSearchParams({message:text});
+  if($('sats').value.trim())fields.set('sats',$('sats').value.trim());
+  if($('to').value.trim())fields.set('to',$('to').value.trim());
+  try{giftData(text,fields.get('sats'),fields.get('to'))}catch(err){notice(err.message);return}
+  const hash='#'+fields.toString();
   if(location.hash===hash)loadFromURL();else location.hash=hash;
 };
 $('draftText').oninput=countDraft;
