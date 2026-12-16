@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const js=html.split('<script>')[1].split('</script>')[0];
-const context={console,TextDecoder,TextEncoder,crypto:crypto.webcrypto,Uint8Array,DataView,Intl,AbortController,setTimeout,clearTimeout,fetch};
+const context={console,URL,URLSearchParams,btoa,atob,TextDecoder,TextEncoder,crypto:crypto.webcrypto,Uint8Array,DataView,Intl,AbortController,setTimeout,clearTimeout,fetch};
 vm.createContext(context);
 // The UI event handlers are excluded; the parser runs exactly as shipped.
 vm.runInContext(js.slice(0,js.indexOf("$('searchForm').addEventListener")),context);
@@ -179,3 +179,18 @@ for(const size of [1,75,76,78,249,250,256]){
 assert.throws(()=>vm.runInContext("simulationData(giftData('ok','123',card))",context));
 assert.throws(()=>vm.runInContext("simulationData(giftData('ok','',''))",context));
 console.log('PASS — offline simulation, testnet address, amount and byte ranges.');
+
+for(const text of ['An ASCII greeting! '.repeat(4),'Hello, Noël! 🔔 + & # ?']){
+  context.note=text;
+  const receiver=vm.runInContext("recipientURL({simulation:true,fields:{message:note,sats:'400000'}},'https://example.org/app/?v=old#message=old')",context);
+  assert.equal(new URL(receiver).search,'?r=1');
+  assert.ok(!receiver.includes('message=')&&!receiver.includes('Hello')&&!receiver.includes('greeting'));
+  context.code=new URLSearchParams(new URL(receiver).hash.slice(1)).get('s');
+  const g=vm.runInContext('unpackPreview(code)',context);
+  assert.equal(g.text,text);assert.equal(g.amount,400000);
+  assert.equal(vm.runInContext("simulationData(unpackPreview(code)).raw===simulationData(giftData(note,'400000','')).raw",context),true);
+}
+assert.throws(()=>vm.runInContext("unpackPreview('broken')",context));
+const verifiedURL=vm.runInContext("recipientURL({txid:'f'.repeat(64),address:card},'https://example.org/')",context);
+assert.equal(verifiedURL,'https://example.org/?r=1#tx='+'f'.repeat(64)+'&address='+context.card);
+console.log('PASS — QR recipient URLs, unchanged bytes, ASCII, Unicode, invalid input and real TX links.');

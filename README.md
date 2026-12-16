@@ -18,7 +18,13 @@ Pour les brouillons, les paramètres `message`, `sats` et `to` sont placés apr�
 
 Coche « Simuler une transaction complète » et saisis un montant. Le mode `#message=...&sats=400000&sim=1` utilise une adresse d’exemple du [BIP 173](https://bips.dev/173/) au format testnet. L’entrée est fictive, son index de sortie est impossible et les données de témoin sont factices. Aucune signature n’est créée. Le TXID est l’empreinte calculée sur la sérialisation sans témoin de cet exemple. La page n’associe ce TXID à aucun bloc.
 
-Les colonnes hexadécimale et ASCII, les surlignages et le bouton de copie exploitent les octets complets de la simulation. Son QR code rouvre l’aperçu local. Aucun appel à un explorateur, aucune diffusion et aucun paiement. Les recherches réelles restent disponibles séparément par TXID ou adresse publique.
+Les colonnes hexadécimale et ASCII, les surlignages et le bouton de copie exploitent les octets complets de la simulation. Son QR code et le bouton de partage ouvrent la vue en lecture seule. Aucun appel à un explorateur, aucune diffusion et aucun paiement. Les recherches réelles restent disponibles séparément par TXID ou adresse publique.
+
+## Vue du destinataire
+
+Les QR codes des simulations et des transactions réelles ouvrent la page en lecture seule avec `?r=1`. Le montant et l’adresse restent visibles au-dessus des octets. Le texte se découvre dans la colonne ASCII, sans en-tête de message ni formulaire de modification. Toucher les octets orange renforce le surlignage sans révéler le texte ailleurs.
+
+Dans une simulation, le fragment `#s=...` encode le montant et le message en base64url pour éviter d’afficher le texte dans l’aperçu du lecteur de QR code. Il ne chiffre pas le message. Toute personne ayant le QR code peut lire les données. Un QR de transaction réelle pointe vers le TXID et, si elle a été sélectionnée, l’adresse publique.
 
 ## Lire les couleurs
 

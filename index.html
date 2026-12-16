@@ -216,9 +216,28 @@ dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono)}
  .simulation #raw mark.target{background:#e2f2ff!important}
  .simulation.hexOnly .bar{display:block}
 }
+/* Recipient view: keep the amount, destination and highlighted bytes. */
+html.recipient .nav,html.recipient #lookup,html.recipient #chooser,html.recipient #filter,
+html.recipient .tools,html.recipient .legend button.message,html.recipient #qrBox,
+html.recipient #share,html.recipient #details{display:none!important}
+.recipient .legend{grid-template-columns:minmax(0,0.8fr) minmax(0,1.35fr)}
+.recipient .legend button.value{border-left:0;border-top-left-radius:10px}
+.recipient .legend button.target{grid-column:auto;border-top:0;border-left:1px solid var(--line);border-top-right-radius:10px}
+.recipient .legend button{overflow-wrap:anywhere}
+.recipient .bottom .id{min-width:0;max-width:100%}
+.recipient #raw .ascii mark.message{font-weight:730}
+@media screen and (max-width:640px){
+ .recipient .legend{grid-template-columns:minmax(0,0.94fr) minmax(0,1.1fr)}
+ .recipient .legend button{padding:10px}
+ .recipient .legend small{font-size:11px}
+ .recipient .legend #address{font-size:clamp(11px,3.2vw,13px)}
+ .recipient .legend #amountRaw{font-size:clamp(10px,2.95vw,12px)}
+ .recipient #raw{line-height:1.75}
+}
 </style>
 </head>
 <body>
+<script type="text/javascript">if(new URLSearchParams(location.search).get('r')==='1')document.documentElement.classList.add('recipient');</script>
 <main>
 <header>
   <div class="brand"><b aria-hidden="true">₿</b>bc_nasch</div>
@@ -358,6 +377,52 @@ function qrMatrix(value) {
   if(index!==sequence.length*8)throw Error('Encodage QR incomplet.');
   return matrix;
 }
+// The QR carries the amount and message after '#'. Encoding avoids displaying
+// the greeting in a scanner's URL preview. This is not encryption.
+function packPreview(fields){
+  const g=giftData(fields.message,fields.sats,'');
+  if(!g.amountBytes)throw Error('Montant absent.');
+  let binary='';
+  for(const b of g.amountBytes)binary+=String.fromCharCode(b);
+  for(const b of g.data.b.subarray(g.data.header))binary+=String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unpackPreview(value){
+  if(!/^[a-zA-Z0-9_-]{12,87391}$/.test(value))throw Error('Lien incomplet.');
+  const raw=atob(value.replace(/-/g,'+').replace(/_/g,'/'));
+  const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+  const amount=new DataView(bytes.buffer).getBigUint64(0,true);
+  const text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes.subarray(8));
+  return giftData(text,amount.toString(),'');
+}
+function recipientURL(item,href){
+  const u=new URL(href);
+  u.search='?r=1';
+  if(item.simulation)u.hash='s='+packPreview(item.fields);
+  else{
+    const params=new URLSearchParams({tx:item.txid});
+    if(item.address)params.set('address',item.address);
+    u.hash=params.toString();
+  }
+  return u.href;
+}
+let readOnly=false;
+function openRecipient(fragment){
+  ++requestNo;reset();notice('');showSearch(false);
+  $('chooser').hidden=true;$('filter').hidden=true;
+  $('query').value='';$('draftText').value='';
+  historyAddress='';addressHistory=[];cursor=null;
+  try{
+    if(fragment.has('s')){
+      showSimulation(unpackPreview(fragment.get('s')));
+    }else if(txPattern.test(fragment.get('tx')||'')){
+      run(fragment.get('tx'),fragment.get('address')||'');
+    }else throw Error('Lien incomplet.');
+  }catch{
+    $('certificate').hidden=true;$('empty').hidden=true;
+    notice('Lien incomplet ou illisible. Scanne à nouveau le QR code.');
+  }
+}
 function sharedURL(){
   if(!current||!/^https?:$/.test(location.protocol))return '';
   const url=new URL(location.href);
@@ -372,7 +437,11 @@ function sharedURL(){
   return url.href;
 }
 function showCode(){
-  const url=sharedURL(),container=$('qrBox');
+  const container=$('qrBox');
+  container.hidden=true;
+  if(readOnly||!current)return;
+  const source=sharedURL();
+  const url=source&&!current.draft?recipientURL(current,source):source;
   $('qrDownload').removeAttribute('href');
   $('qrCode').setAttribute('aria-label',current?.simulation?'QR code de la simulation':current?.draft?'QR code du brouillon local':'QR code de la transaction');
   container.hidden=true;
@@ -596,10 +665,16 @@ function explain(field){
   }
 }
 function selectField(field){
-  if(compact)return;
+  if(compact||!view)return;
   if(!view.draft&&active!==field&&!expanded&&view.ann.ranges.some(r=>r.field===field&&r.end>initialLimit)){
     expanded=true;
     drawBytes();
+  }
+  if(readOnly&&field==='message'){
+    const focus=active!==field;
+    explain(null);
+    if(focus){active=field;$('raw').dataset.focus=field}
+    return;
   }
   explain(active===field?null:field);
 }
@@ -679,7 +754,7 @@ function render(result,address){
   // A total across several outputs has no single 8-byte representation.
   $('amountRaw').hidden=!single;
   set('amountRaw',single?hx(parsed.b.subarray(parsed.out[single.i].valueStart,parsed.out[single.i].valueStart+8)):'');
-  set('message',text||'Aucune donnée');
+  set('message',readOnly?'':(text||'Aucune donnée'));
   const unique=payments[0]?.addr&&payments.every(o=>o.addr===payments[0].addr);
   set('addressLabel',(count>1&&!unique?'Destinations':'Destinataire')+outputId);
   set('address',unique?payments[0].addr:count>1?num(count)+' sorties · voir le détail':
@@ -725,6 +800,7 @@ function render(result,address){
   explain(null);drawBytes();showCode();
 }
 function showSearch(show){
+  if(readOnly)show=false;
   $('lookup').hidden=!show;
   $('searchToggle').setAttribute('aria-expanded',String(show));
   set('searchToggle',show?'Fermer':'Rechercher');
@@ -897,16 +973,16 @@ function showSimulation(g){
   previewMode(false);
   $('certificate').classList.add('simulation');
   document.title='bc_nasch · Transaction brute · Simulation';
-  $('edit').hidden=false;
+  $('edit').hidden=readOnly;
   set('messageLabel','Message · '+g.encoding);
-  set('message',ann.messages[0].text);
-  set('valueLabel','Montant simulé · sortie #1');
+  set('message',readOnly?'':ann.messages[0].text);
+  set('valueLabel',readOnly?'Montant simulé':'Montant simulé · sortie #1');
   set('amount',sat(pay.value));
   set('amountBtc',btc(pay.value));
   $('amountRaw').hidden=false;
   const offset=parsed.out[1].valueStart;
   set('amountRaw',hx(parsed.b.subarray(offset,offset+8)));
-  set('addressLabel','Adresse de test · sortie #1');
+  set('addressLabel',readOnly?'Adresse de test':'Adresse de test · sortie #1');
   set('address',pay.addr);
   set('subtitle','Simulation · Non publiée sur Bitcoin · '+num(parsed.b.length)+' octets');
   set('txid','');$('explorer').hidden=true;$('explorer').removeAttribute('href');
@@ -922,8 +998,8 @@ function showSimulation(g){
   const pair=(label,value)=>meta.append(el('dt','',label),el('dd','',value));
   pair('Statut','Simulation locale, sans inscription sur Bitcoin.');
   pair('Structure','Une entrée fictive, deux sorties, témoin SegWit simulé.');
-  pair('Message',num(g.data.size)+' octets '+g.encoding);
-  pair('Script OP_RETURN',hx(g.data.b));
+  if(!readOnly)pair('Message',num(g.data.size)+' octets '+g.encoding);
+  if(!readOnly)pair('Script OP_RETURN',hx(g.data.b));
   pair('Sortie #1',sat(pay.value)+' · '+pay.addr);
   pair('Destinataire','Adresse de test issue du BIP 173. Ne pas utiliser pour un versement.');
   $('empty').hidden=true;$('certificate').hidden=false;$('print').disabled=false;
@@ -1005,7 +1081,7 @@ $('raw').onclick=e=>{
   const mark=e.target.closest('mark');
   if(mark&&!compact){
     selectField(mark.dataset.field);
-    if(active&&$('info').getBoundingClientRect().top<0)$('info').scrollIntoView({block:'start'});
+    if(active&&!$('info').hidden&&$('info').getBoundingClientRect().top<0)$('info').scrollIntoView({block:'start'});
   }
 };
 $('mode').onclick=()=>{
@@ -1023,7 +1099,8 @@ window.addEventListener('beforeprint',()=>drawBytes(true));
 window.addEventListener('afterprint',()=>drawBytes());
 window.matchMedia('(max-width:640px)').addEventListener('change',()=>{if(!window.matchMedia('print').matches)drawBytes()});
 $('share').onclick=()=>{
-  const url=sharedURL();
+  const source=sharedURL();
+  const url=source&&current?.simulation?recipientURL(current,source):source;
   if(!url){notice('Ouvre la version hébergée pour obtenir un lien de partage.');return}
   copy(url);
 };
@@ -1063,6 +1140,11 @@ function loadFromURL(){
   compact=false;$('certificate').classList.remove('hexOnly');
   $('mode').setAttribute('aria-pressed','false');set('mode','Hex seul');
   $('mode').title='Afficher et imprimer uniquement les octets';
+  readOnly=new URLSearchParams(location.search).get('r')==='1';
+  if(readOnly){
+    openRecipient(fragment);
+    return;
+  }
   if(fragment.has('message')){
     preview(fragment);
   }else if(q){
